@@ -42,6 +42,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="cleaning"
+        options={{
+          title: 'Уборка',
+          tabBarIcon: ({ color }) => <TabIcon symbol="◎" color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: 'Настройки',

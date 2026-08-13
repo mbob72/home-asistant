@@ -1,9 +1,9 @@
 # Backend и simulator прототипа
 
-- Статус: Stage 4 `review`
+- Статус: Stage 4–7 `review`
 - HTTP: Fastify, по умолчанию `0.0.0.0:4100`
 - State owner: `services/simulator`
-- Contract: `@home/contracts` 2.0.0
+- Contract: `@home/contracts` 2.1.0
 
 ## Запуск
 
@@ -38,21 +38,27 @@ curl -H 'x-demo-user-id: user-h01-adult' \
 
 ## Routes
 
-| Method | Route                                       | Назначение                       |
-| ------ | ------------------------------------------- | -------------------------------- |
-| GET    | `/health`                                   | liveness/contract version        |
-| GET    | `/v1/session`, `/v1/homes`, `/v1/portfolio` | identity и доступные объекты     |
-| GET    | `/v1/homes/:id/catalog`                     | stable metadata                  |
-| GET    | `/v1/homes/:id/plans/:floorId`              | prepared plan                    |
-| GET    | `/v1/homes/:id/snapshot`                    | atomic resident projection       |
-| GET    | `/v1/homes/:id/changes?since=N`             | short-polling changes            |
-| GET    | `/v1/homes/:id/history/:entityId?hours=N`   | deterministic trend              |
-| POST   | `/v1/commands`                              | idempotent household command     |
-| PUT    | `/v1/homes/:id/scenes/:sceneId`             | optimistic scene create/update   |
-| POST   | `/v1/incidents/:id/transitions`             | monotonic incident lifecycle     |
-| POST   | `/v1/work-orders/:id/transitions`           | monotonic work-order lifecycle   |
-| GET    | `/v1/audit?siteId=...`                      | assigned service audit           |
-| POST   | `/v1/simulator/control`                     | service-only reset/clock/outcome |
+| Method     | Route                                       | Назначение                       |
+| ---------- | ------------------------------------------- | -------------------------------- |
+| GET        | `/health`                                   | liveness/contract version        |
+| GET        | `/v1/session`, `/v1/homes`, `/v1/portfolio` | identity и доступные объекты     |
+| GET        | `/v1/homes/:id/catalog`                     | stable metadata                  |
+| GET        | `/v1/homes/:id/plans/:floorId`              | prepared plan                    |
+| GET        | `/v1/homes/:id/snapshot`                    | atomic resident projection       |
+| GET        | `/v1/homes/:id/changes?since=N`             | short-polling changes            |
+| GET        | `/v1/homes/:id/history/:entityId?hours=N`   | scoped deterministic trend       |
+| GET        | `/v1/homes/:id/activity`                    | privacy-aware resident journal   |
+| GET        | `/v1/homes/:id/support`                     | contract, grants и requests      |
+| POST       | `/v1/commands`                              | idempotent household command     |
+| PUT        | `/v1/homes/:id/scenes/:sceneId`             | optimistic scene create/update   |
+| PUT/DELETE | `/v1/homes/:id/automations/:id`             | versioned automation lifecycle   |
+| POST       | `/v1/homes/:id/service-requests`            | resident service request         |
+| POST       | `/v1/homes/:id/service-grants[/:id/revoke]` | consent grant lifecycle          |
+| POST       | `/v1/homes/:id/incidents/:id/acknowledge`   | acknowledgement, не resolution   |
+| POST       | `/v1/incidents/:id/transitions`             | monotonic incident lifecycle     |
+| POST       | `/v1/work-orders/:id/transitions`           | monotonic work-order lifecycle   |
+| GET        | `/v1/audit?siteId=...`                      | assigned service audit           |
+| POST       | `/v1/simulator/control`                     | service-only reset/clock/outcome |
 
 OpenAPI inventory: `services/api/openapi.json`. Full runtime JSON schemas:
 `contracts/domain.schema.json`. Оба файла имеют freshness checks в `npm run check`.
@@ -83,5 +89,5 @@ curl -X POST -H 'content-type: application/json' \
 - state in-memory и сбрасывается при restart;
 - demo identity header не является production authentication;
 - rate limiting/persistent pagination отсутствуют;
-- scene execution, cleaning state machine и resident UI развиваются на Stage 6–7;
+- schedule parser ограничен canonical fixtures и не заменяет production scheduler;
 - HTTPS, production secrets, database и multi-instance coordination вне прототипа.

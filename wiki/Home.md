@@ -14,6 +14,7 @@ Wiki даёт короткий маршрут по системе и не дуб
 | [Backend и simulator](Backend)                                                                                    | API routes, revisions, команды и virtual clock                                |
 | [Общий mobile foundation](Mobile-Foundation)                                                                      | API client, cache, lifecycle, network и SecureStore                           |
 | [Resident core](Resident-Core)                                                                                    | H01: план, управление, lighting patterns и журнал                             |
+| [Resident complete prototype](Resident-Complete)                                                                  | modes, climate, cleaning, automations, safety и service                       |
 | [Сценарии жителя](https://github.com/mbob72/home-asistant/blob/main/docs/resident-app-scenarios.md)               | роли ребёнок, гость, взрослый, супервизор и resident workflows                |
 | [Приложение технической службы](https://github.com/mbob72/home-asistant/blob/main/docs/technician-app-concept.md) | портфель домов, аварии, диагностика и работы                                  |
 | [Данные прототипа](https://github.com/mbob72/home-asistant/blob/main/docs/prototype-mock-data.md)                 | восемь домов, планы, устройства, события и provenance                         |
@@ -42,8 +43,8 @@ flowchart LR
     Dataset["Stage 3 dataset<br/>plans · catalog · scenarios"] --> Simulator
 ```
 
-Stage 1–6 реализованы: оба клиента используют общий validated runtime и live Stage 4 API, а Resident
-проходит первый сквозной сценарий на H01. Полнота resident-приложения развивается на Stage 7.
+Stage 1–7 реализованы: оба клиента используют общий validated runtime и live API, а Resident
+покрывает полный prototype scope от плана и света до уборки, safety и сервисного согласия.
 
 ## Два клиента, одна предметная область
 
@@ -53,14 +54,16 @@ Stage 1–6 реализованы: оба клиента используют �
   triage и работ технической службы.
 - Общими являются только предметные типы, transport/lifecycle mechanisms и визуальные primitives.
   Навигация, экраны и workflows принадлежат конкретному приложению.
-- Видимость элемента интерфейса не является авторизацией. Реальные role/scope checks появятся на
-  backend и будут описаны контрактами на следующих этапах.
+- Видимость элемента интерфейса не является авторизацией. Role/home/area/time scope повторно
+  проверяются backend; read endpoints также возвращают privacy projection.
 
 ## Текущий статус
 
-Stage 6 находится в `review`; Stage 1 также ожидает аппаратную visual/runtime-проверку. Актуальный статус находится в
-[roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md), а результаты
-проверок — в [stage report](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md).
+Stage 7 находится в `review`: iOS Simulator runtime пройден, физические Android/iPhone остаются
+открытым human gate. Актуальный статус находится в
+[roadmap](https://github.com/mbob72/home-asistant/blob/stages-2-7/docs/development-roadmap.md), а
+результаты проверок — в
+[Stage 7 report](https://github.com/mbob72/home-asistant/blob/stages-2-7/reports/stage-7.md).
 
 ## Как читать Wiki
 

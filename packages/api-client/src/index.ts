@@ -1,7 +1,9 @@
 import {
+  AutomationResponseSchema,
   CatalogResponseSchema,
   CommandRequestSchema,
   CommandResponseSchema,
+  DeleteResponseSchema,
   ErrorEnvelopeSchema,
   HistoryResponseSchema,
   HomeChangesSchema,
@@ -10,8 +12,16 @@ import {
   PlanResponseSchema,
   PortfolioResponseSchema,
   ResidentActivityResponseSchema,
+  ResidentIncidentAcknowledgementSchema,
+  ResidentServiceRequestInputSchema,
+  ResidentServiceRequestResponseSchema,
+  ResidentSupportResponseSchema,
   SceneResponseSchema,
+  ServiceAccessGrantRequestSchema,
+  ServiceAccessGrantResponseSchema,
   SessionSchema,
+  VersionedAutomationRequestSchema,
+  VersionedDeleteRequestSchema,
   VersionedSceneRequestSchema,
   type Command,
   type HomeChanges,
@@ -142,6 +152,80 @@ export function createHomeApiClient(options: HomeApiClientOptions) {
           signal,
         },
       ),
+    upsertAutomation: (
+      homeId: string,
+      automationId: string,
+      input: z.input<typeof VersionedAutomationRequestSchema>,
+      signal?: AbortSignal,
+    ) =>
+      request(
+        `/v1/homes/${encodeURIComponent(homeId)}/automations/${encodeURIComponent(automationId)}`,
+        AutomationResponseSchema,
+        {
+          method: 'PUT',
+          body: JSON.stringify(VersionedAutomationRequestSchema.parse(input)),
+          signal,
+        },
+      ),
+    deleteAutomation: (
+      homeId: string,
+      automationId: string,
+      expectedVersion: number,
+      signal?: AbortSignal,
+    ) =>
+      request(
+        `/v1/homes/${encodeURIComponent(homeId)}/automations/${encodeURIComponent(automationId)}`,
+        DeleteResponseSchema,
+        {
+          method: 'DELETE',
+          body: JSON.stringify(VersionedDeleteRequestSchema.parse({ expectedVersion })),
+          signal,
+        },
+      ),
+    support: (homeId: string, signal?: AbortSignal) =>
+      request(`/v1/homes/${encodeURIComponent(homeId)}/support`, ResidentSupportResponseSchema, {
+        signal,
+      }),
+    createServiceRequest: (
+      homeId: string,
+      input: z.input<typeof ResidentServiceRequestInputSchema>,
+      signal?: AbortSignal,
+    ) =>
+      request(
+        `/v1/homes/${encodeURIComponent(homeId)}/service-requests`,
+        ResidentServiceRequestResponseSchema,
+        {
+          method: 'POST',
+          body: JSON.stringify(ResidentServiceRequestInputSchema.parse(input)),
+          signal,
+        },
+      ),
+    createServiceGrant: (
+      homeId: string,
+      input: z.input<typeof ServiceAccessGrantRequestSchema>,
+      signal?: AbortSignal,
+    ) =>
+      request(
+        `/v1/homes/${encodeURIComponent(homeId)}/service-grants`,
+        ServiceAccessGrantResponseSchema,
+        {
+          method: 'POST',
+          body: JSON.stringify(ServiceAccessGrantRequestSchema.parse(input)),
+          signal,
+        },
+      ),
+    revokeServiceGrant: (homeId: string, grantId: string, signal?: AbortSignal) =>
+      request(
+        `/v1/homes/${encodeURIComponent(homeId)}/service-grants/${encodeURIComponent(grantId)}/revoke`,
+        ServiceAccessGrantResponseSchema,
+        { method: 'POST', signal },
+      ),
+    acknowledgeIncident: (homeId: string, incidentId: string, signal?: AbortSignal) =>
+      request(
+        `/v1/homes/${encodeURIComponent(homeId)}/incidents/${encodeURIComponent(incidentId)}/acknowledge`,
+        ResidentIncidentAcknowledgementSchema,
+        { method: 'POST', signal },
+      ),
     command: (input: z.input<typeof CommandRequestSchema>, signal?: AbortSignal) => {
       const body = CommandRequestSchema.parse(input);
       return request('/v1/commands', CommandResponseSchema, {
@@ -180,6 +264,12 @@ export function mergeHomeChanges(snapshot: HomeSnapshot, changes: HomeChanges): 
   };
   for (const change of changes.changes) {
     switch (change.resource) {
+      case 'home_mode':
+        next.mode = change.value;
+        break;
+      case 'home_overlays':
+        next.overlays = change.value;
+        break;
       case 'entity_state': {
         const index = next.states.findIndex((state) => state.entityId === change.value.entityId);
         if (index >= 0) next.states[index] = change.value;

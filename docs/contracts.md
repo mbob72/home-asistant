@@ -1,4 +1,4 @@
-# Runtime-контракты версии 2.0.0
+# Runtime-контракты версии 2.1.0
 
 - Статус: реализовано, Stage 2 `review`
 - Источник истины: `packages/contracts/src/index.ts`
@@ -34,7 +34,7 @@ compile-time типы не расходятся.
 
 ## Версионирование
 
-Версия `2.0.0` — текущая версия прототипа. Совместимое добавление optional-поля меняет minor;
+Версия `2.1.0` — текущая версия прототипа. Совместимое добавление optional-поля меняет minor;
 изменение смысла, обязательного поля или enum без fallback меняет major. Клиент v1 игнорирует
 неизвестные поля, но валидирует известную структуру. Все wire responses содержат `contractVersion`.
 
@@ -54,6 +54,8 @@ npm test -- packages/contracts
 - `1.0.0` (Stage 2) — первый полный domain contract;
 - `2.0.0` (Stage 4) — resident snapshot использует отдельный `ResidentIncident` без service-only
   summary; добавлены session/list/catalog/plan/portfolio/history/command request/response schemas.
+- `2.1.0` (Stage 7) — добавлены home mode/overlay changes, automation/support/service/acknowledgement
+  responses и cleaning automation action.
 
 Major bump выбран намеренно: удаление служебного поля из resident projection несовместимо с первой
 review-версией и закрывает privacy boundary до подключения клиентов.
@@ -66,8 +68,13 @@ review-версией и закрывает privacy boundary до подключ
 | Свет / опубликованная сцена | scope | scope |   ✓   |     ✓      |
 | Запустить cleaning preset   | scope |   —   |   ✓   |     ✓      |
 | Редактировать сцены/уборку  |   —   |   —   |   ✓   |     ✓      |
-| Управлять климатом          |   —   |   —   |   ✓   |     ✓      |
+| Управлять климатом          | scope | scope |   ✓   |     ✓      |
+| Менять основной режим       |   —   |   —   |   ✓   |     ✓      |
+| Управлять автоматизациями   |   —   |   —   |   ✓   |     ✓      |
 | Управлять пользователями    |   —   |   —   |   —   |     ✓      |
 | Выдать service grant        |   —   |   —   |   —   |     ✓      |
 
 `scope` означает дополнительную проверку `homeId`, `areaId` и временного окна.
+
+Начиная со Stage 7 scope применяется также к read projection: catalog, plan, snapshot, history и
+changes не возвращают child/guest данные других зон.

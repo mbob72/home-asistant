@@ -1,7 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { useLiveHome, useMobileRuntime } from '@home/mobile-foundation';
+import {
+  useHomeCatalog,
+  useHomeCommand,
+  useLiveHome,
+  useMobileRuntime,
+} from '@home/mobile-foundation';
 import {
   ActionButton,
   Card,
@@ -15,6 +20,13 @@ import {
 } from '@home/ui-kit';
 import { useResidentHome } from '../../src/features/home/runtime';
 
+let homeCommandSequence = 0;
+
+function nextHomeKey(identity: string, kind: string) {
+  homeCommandSequence += 1;
+  return `${identity}-home-${kind}-${homeCommandSequence}`;
+}
+
 export default function ResidentHomeScreen() {
   const [screenActive, setScreenActive] = useState(false);
   const runtime = useMobileRuntime();
@@ -25,7 +37,24 @@ export default function ResidentHomeScreen() {
     homeId: residentHome.homeId,
     active: screenActive && runtime.identityHydrated,
   });
+  const catalog = useHomeCatalog({
+    api: runtime.api,
+    identity: runtime.identity,
+    homeId: residentHome.homeId,
+    active: screenActive && runtime.identityHydrated,
+  });
+  const command = useHomeCommand({
+    api: runtime.api,
+    identity: runtime.identity,
+    homeId: residentHome.homeId,
+  });
   const snapshot = live.snapshot.data;
+  const membership = residentHome.homes.data?.items.find(
+    (item) => item.home.id === residentHome.homeId,
+  )?.membership;
+  const canManageMode = membership?.role === 'adult' || membership?.role === 'supervisor';
+  const primaryScene = catalog.data?.scenes[0];
+  const kitchenPattern = catalog.data?.cleaningPatterns.find((item) => item.id.includes('kitchen'));
   const temperature = snapshot?.states.find(
     (state) => state.reported.kind === 'number' && state.reported.unit === '°C',
   );
@@ -33,6 +62,48 @@ export default function ResidentHomeScreen() {
     snapshot?.states.filter((state) => state.reported.kind === 'boolean' && state.reported.value)
       .length ?? 0;
   const incident = snapshot?.incidents[0];
+  const quickActions = [
+    {
+      title: 'Кино',
+      subtitle: 'Световая сцена',
+      icon: '◐',
+      available: Boolean(primaryScene),
+      run: () => {
+        if (!primaryScene) return;
+        command.mutate({
+          homeId: residentHome.homeId,
+          idempotencyKey: nextHomeKey(runtime.identity, 'cinema'),
+          intent: { kind: 'run_scene', sceneId: primaryScene.id, preview: false },
+        });
+      },
+    },
+    {
+      title: 'Уходим',
+      subtitle: 'Режим away',
+      icon: '↗',
+      available: canManageMode,
+      run: () =>
+        command.mutate({
+          homeId: residentHome.homeId,
+          idempotencyKey: nextHomeKey(runtime.identity, 'away'),
+          intent: { kind: 'set_home_mode', mode: 'away' },
+        }),
+    },
+    {
+      title: 'Убрать кухню',
+      subtitle: 'Pet-safe preset',
+      icon: '◎',
+      available: Boolean(kitchenPattern),
+      run: () => {
+        if (!kitchenPattern) return;
+        command.mutate({
+          homeId: residentHome.homeId,
+          idempotencyKey: nextHomeKey(runtime.identity, 'kitchen'),
+          intent: { kind: 'cleaning_control', action: 'start', patternId: kitchenPattern.id },
+        });
+      },
+    },
+  ];
 
   useFocusEffect(
     useCallback(() => {
@@ -77,7 +148,14 @@ export default function ResidentHomeScreen() {
       ) : null}
 
       <View style={styles.modeRow}>
-        <StatusPill label={snapshot?.mode === 'night' ? 'Ночь' : 'Дома'} tone="normal" />
+        <StatusPill
+          label={
+            snapshot
+              ? { home: 'Дома', away: 'Ушли', night: 'Ночь', vacation: 'Отпуск' }[snapshot.mode]
+              : '—'
+          }
+          tone="normal"
+        />
         <Text style={styles.freshness} testID="resident-polling-state">
           {!screenActive
             ? 'Обновление приостановлено'
@@ -139,18 +217,29 @@ export default function ResidentHomeScreen() {
 
       <SectionTitle title="Быстрые сценарии" action="Все сценарии" />
       <View style={styles.actions}>
-        {[
-          ['Кино', 'Мягкий свет и шторы', '◐'],
-          ['Уходим', 'Проверить дом', '↗'],
-          ['Убрать кухню', '12 минут', '◎'],
-        ].map(([title, subtitle, icon]) => (
-          <Pressable accessibilityRole="button" key={title} style={styles.actionTile}>
-            <Text style={styles.actionIcon}>{icon}</Text>
-            <Text style={styles.actionTitle}>{title}</Text>
-            <Text style={styles.actionSubtitle}>{subtitle}</Text>
-          </Pressable>
-        ))}
+        {quickActions
+          .filter((action) => action.available)
+          .map((action) => (
+            <Pressable
+              accessibilityRole="button"
+              key={action.title}
+              disabled={command.isPending}
+              onPress={action.run}
+              style={styles.actionTile}
+            >
+              <Text style={styles.actionIcon}>{action.icon}</Text>
+              <Text style={styles.actionTitle}>{action.title}</Text>
+              <Text style={styles.actionSubtitle}>{action.subtitle}</Text>
+            </Pressable>
+          ))}
       </View>
+      {command.error ? (
+        <DataStateBanner
+          kind="error"
+          title="Быстрый сценарий недоступен"
+          detail={command.error.message}
+        />
+      ) : null}
 
       <SectionTitle title="Требует внимания" />
       <Card style={styles.attentionCard}>

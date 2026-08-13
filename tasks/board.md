@@ -9,7 +9,8 @@
 | Stage 4    | review   | API/simulator готовы; см. `reports/stage-4.md`               |
 | Stage 5    | review   | mobile runtime готов; см. `reports/stage-5.md`               |
 | Stage 6    | review   | resident core готов; см. `reports/stage-6.md`                |
-| Stage 7–12 | planned  | см. `docs/development-roadmap.md`                            |
+| Stage 7    | review   | resident prototype готов; см. `reports/stage-7.md`           |
+| Stage 8–12 | planned  | см. `docs/development-roadmap.md`                            |
 
 ## Stage 1
 
@@ -88,3 +89,17 @@
 - [x] Пройти tests и freshness checks.
 - [x] Провести code review, устранить замечания и обновить Wiki.
 - [ ] Пройти human visual/accessibility acceptance на Android/iOS.
+
+## Stage 7
+
+- [x] Реализовать primary modes, overlays, routines и presence privacy.
+- [x] Реализовать climate/air telemetry, setpoints и role/area limits.
+- [x] Реализовать H01 two-robot cleaning и H06 maintenance flow.
+- [x] Добавить schedule/after-away, pause/resume/skip/return/cancel и closed-door partial.
+- [x] Реализовать versioned automation create/toggle/delete и conflict explanation.
+- [x] Реализовать perimeter, safety acknowledgement без resolution и resource summary.
+- [x] Реализовать service request, status, grant и revoke.
+- [x] Закрыть backend privacy projection для child/guest reads и changes.
+- [x] Пройти contracts/data/OpenAPI, regression и Stage 7 integration tests.
+- [x] Провести code review, устранить замечания и обновить Wiki.
+- [ ] Пройти human visual/accessibility acceptance на физическом Android и iPhone.

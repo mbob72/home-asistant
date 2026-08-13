@@ -35,6 +35,31 @@ const operations = {
   '/v1/homes/{homeId}/scenes/{sceneId}': {
     put: { summary: 'Create/update a versioned lighting scene', security: [{ demoIdentity: [] }] },
   },
+  '/v1/homes/{homeId}/automations/{automationId}': {
+    put: { summary: 'Create/update versioned automation', security: [{ demoIdentity: [] }] },
+    delete: { summary: 'Delete versioned automation', security: [{ demoIdentity: [] }] },
+  },
+  '/v1/homes/{homeId}/support': {
+    get: {
+      summary: 'Resident service status, grants and requests',
+      security: [{ demoIdentity: [] }],
+    },
+  },
+  '/v1/homes/{homeId}/service-requests': {
+    post: { summary: 'Create resident service request', security: [{ demoIdentity: [] }] },
+  },
+  '/v1/homes/{homeId}/service-grants': {
+    post: { summary: 'Create temporary service access grant', security: [{ demoIdentity: [] }] },
+  },
+  '/v1/homes/{homeId}/service-grants/{grantId}/revoke': {
+    post: { summary: 'Revoke service access grant', security: [{ demoIdentity: [] }] },
+  },
+  '/v1/homes/{homeId}/incidents/{incidentId}/acknowledge': {
+    post: {
+      summary: 'Record resident acknowledgement without resolving incident',
+      security: [{ demoIdentity: [] }],
+    },
+  },
   '/v1/audit': {
     get: { summary: 'Service audit events by assigned site', security: [{ demoIdentity: [] }] },
   },

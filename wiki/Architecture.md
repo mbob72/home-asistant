@@ -2,7 +2,7 @@
 
 [Главная](Home) · [Roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md) · [ADR](https://github.com/mbob72/home-asistant/tree/main/docs/adr) · [Evidence](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)
 
-Страница описывает фактически реализованные Stage 1–6. `packages/contracts` является wire source of
+Страница описывает фактически реализованные Stage 1–7. `packages/contracts` является wire source of
 truth, `packages/test-fixtures` и `data` владеют canonical portfolio, `services/api` и
 `services/simulator` — авторитетным runtime; `api-client` и общий mobile runtime подключают клиенты.
 
@@ -71,8 +71,8 @@ Expo Router stack. Tab layouts определяют независимую ин�
 
 ## Слой 2 — Application features и workflows
 
-Слой выражает пользовательские намерения: что житель или сотрудник хочет увидеть и сделать. Сейчас,
-на стадии визуального spike, workflow и presentation компактно находятся в screen-файлах.
+Слой выражает пользовательские намерения: что житель или сотрудник хочет увидеть и сделать.
+Orchestration Resident prototype пока компактно находится в screen-файлах и feature context.
 
 ### Resident Mobile
 
@@ -81,7 +81,8 @@ Expo Router stack. Tab layouts определяют независимую ин�
 | [`index.tsx`](https://github.com/mbob72/home-asistant/blob/stages-2-7/apps/resident-mobile/app/%28tabs%29/index.tsx)       | live overview и выбор назначенного дома            |
 | [`plan.tsx`](https://github.com/mbob72/home-asistant/blob/stages-2-7/apps/resident-mobile/app/%28tabs%29/plan.tsx)         | этаж/комната, prepared plan и device commands      |
 | [`routines.tsx`](https://github.com/mbob72/home-asistant/blob/stages-2-7/apps/resident-mobile/app/%28tabs%29/routines.tsx) | lighting pattern create/preview/run и журнал       |
-| [`settings.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/resident-mobile/app/%28tabs%29/settings.tsx)       | демонстрация домашних ролей и persisted preference |
+| `cleaning.tsx`                                                                                                             | patterns, robots и cleaning lifecycle              |
+| [`settings.tsx`](https://github.com/mbob72/home-asistant/blob/stages-2-7/apps/resident-mobile/app/%28tabs%29/settings.tsx) | modes, climate, safety, resources, service и roles |
 
 ### Technician Mobile
 
@@ -92,9 +93,8 @@ Expo Router stack. Tab layouts определяют независимую ин�
 | [`incidents.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/technician-mobile/app/%28tabs%29/incidents.tsx) | очередь аварий и SLA-контекст                     |
 | [`work.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/technician-mobile/app/%28tabs%29/work.tsx)           | work orders и выездные задачи                     |
 
-Текущая компактность экранов — не целевая feature-структура. Когда появятся реальные команды и
-backend, orchestration будет вынесена в feature hooks/use cases, а screen останется композицией view
-models и presentation components.
+Для роста после прототипа крупный `settings.tsx` следует разделить на system features/use cases, а
+screen оставить композицией view models и presentation components.
 
 Слой не должен:
 
@@ -196,9 +196,8 @@ Hook хранит только безопасную preference — выбран�
 Domain не импортирует React, React Native, Expo, storage, map или transport. Это позволяет
 использовать одни понятия в двух клиентах и позже — в simulator/backend tests.
 
-Текущие TypeScript types и fixtures не являются wire contract. На Stage 2 появится
-`packages/contracts` с runtime validation и версионируемыми API schemas; generated types не должны
-разойтись между backend и двумя клиентами.
+Stage 1 types в `packages/domain` остаются вспомогательными visual fixtures. Wire source of truth —
+`packages/contracts` с Zod runtime validation и версионированными generated schemas.
 
 ## Слой 6 — Infrastructure и platform adapters
 
@@ -253,7 +252,7 @@ runtime provider и не импортируют transport в presentation. По�
 | Camera/pan/zoom                | `InteractiveFloorPlan` SharedValues       | renderer-local state                |
 | Реальные permissions           | simulator behind API                      | UI не является authority            |
 
-Главное правило следующих этапов: данные не копируются последовательно между несколькими stores.
+Главное правило: данные не копируются последовательно между несколькими stores.
 У каждого класса состояния будет ровно один владелец, а feature layer будет собирать view model через
 selectors.
 
@@ -312,6 +311,13 @@ Resident feature собирает live queries и mutations в route screens; sh
 проходят через общий client/runtime, а permissions и actual state принадлежат simulator. Подробнее:
 [Resident core](Resident-Core).
 
+## Resident complete prototype (Stage 7)
+
+Пятая resident tab отделяет cleaning workflow от scenes. `settings.tsx` собирает systems workflows:
+modes, climate/air, perimeter/safety, resources, service consent и role switch. Simulator расширен
+cleaning lifecycle, mode/schedule automation и privacy projections всех read endpoints. Подробнее:
+[Resident complete prototype](Resident-Complete).
+
 ## Реализованный runtime graph
 
 ```mermaid
@@ -329,6 +335,7 @@ flowchart LR
 - Stage 4: authoritative backend, simulator, commands и short-polling API;
 - Stage 5: общий mobile cache, secure storage и platform lifecycle;
 - Stage 6: resident plan/device/lighting/activity vertical slice.
+- Stage 7: resident modes/climate/cleaning/automation/safety/service prototype.
 
 ## Текущий технический долг Stage 1
 

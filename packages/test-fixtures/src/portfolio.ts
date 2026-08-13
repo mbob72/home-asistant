@@ -214,7 +214,16 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
       siteId,
       name: item.name,
       primaryMode: item.code === 'h03' ? 'vacation' : 'home',
-      overlays: [],
+      overlays:
+        item.code === 'h01'
+          ? ['guest']
+          : item.code === 'h04'
+            ? ['emergency']
+            : item.code === 'h06'
+              ? ['cleaning']
+              : item.code === 'h08'
+                ? ['service']
+                : [],
       catalogVersion: 1,
       planVersion: 1,
       provenance: item.code === 'h01' ? { ...synthetic, dataOrigin: 'curated' } : synthetic,
@@ -272,13 +281,21 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
     const homeDevices: Dataset['devices'] = [];
     const homeEntities: Dataset['entities'] = [];
     for (let deviceIndex = 0; deviceIndex < item.devices; deviceIndex += 1) {
+      const generatedKind = deviceKinds[(deviceIndex + homeIndex) % deviceKinds.length];
       const kind =
-        item.code === 'h01' && deviceIndex < 2
-          ? 'cleaning_robot'
-          : deviceKinds[(deviceIndex + homeIndex) % deviceKinds.length];
+        item.code === 'h01'
+          ? deviceIndex < 2
+            ? 'cleaning_robot'
+            : generatedKind === 'cleaning_robot'
+              ? 'light'
+              : generatedKind
+          : generatedKind;
       const capability = primaryCapability[kind];
       const id = `device-${item.code}-${String(deviceIndex + 1).padStart(3, '0')}`;
-      const areaId = homeAreaIds[deviceIndex % homeAreaIds.length];
+      const areaId =
+        item.code === 'h01' && deviceIndex === 2
+          ? homeAreaIds[0]
+          : homeAreaIds[deviceIndex % homeAreaIds.length];
       const device: Dataset['devices'][number] = {
         id,
         homeId,
@@ -302,6 +319,7 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
           'brightness',
           'color_temperature',
           'position',
+          'temperature',
           'lock',
           'cleaning',
         ].includes(capability),
@@ -350,12 +368,17 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
       });
     });
 
+    const firstAreaId = homeAreaIds[0];
     const firstLight =
-      homeEntities.find((entity) => entity.capability === 'switch') ?? homeEntities[0];
+      homeEntities.find(
+        (entity) => entity.capability === 'switch' && entity.areaId === firstAreaId,
+      ) ??
+      homeEntities.find((entity) => entity.capability === 'switch') ??
+      homeEntities[0];
     scenes.push({
       id: `scene-${item.code}-evening`,
       homeId,
-      name: item.code === 'h01' ? 'Вечер' : 'Основной свет',
+      name: item.code === 'h01' ? 'Кино' : 'Основной свет',
       version: 1,
       steps: [{ entityId: firstLight.id, target: { kind: 'boolean', value: true } }],
       publishedForRoles: ['child', 'guest', 'adult', 'supervisor'],
@@ -374,7 +397,32 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
       priority: 50,
       summary: 'В режиме Ночь включает слабый маршрутный свет.',
     });
-    const firstAreaId = homeAreaIds[0];
+    if (item.code === 'h01') {
+      automations.push({
+        id: 'automation-h01-clean-after-away',
+        homeId,
+        name: 'Уборка после ухода',
+        version: 1,
+        enabled: true,
+        trigger: { kind: 'mode', mode: 'away' },
+        conditions: [],
+        actions: [{ cleaningPatternId: 'cleaning-pattern-h01-quick' }],
+        priority: 60,
+        summary: 'После перехода в режим «Ушли» запускает тихую pet-safe уборку гостиной.',
+      });
+      automations.push({
+        id: 'automation-h01-clean-schedule',
+        homeId,
+        name: 'Уборка по расписанию',
+        version: 1,
+        enabled: true,
+        trigger: { kind: 'schedule', cron: '0 11 * * 1,3,5' },
+        conditions: [],
+        actions: [{ cleaningPatternId: 'cleaning-pattern-h01-floor-one' }],
+        priority: 40,
+        summary: 'По понедельникам, средам и пятницам в 11:00 запускает первый этаж.',
+      });
+    }
     cleaningPatterns.push({
       id: `cleaning-pattern-${item.code}-quick`,
       homeId,
@@ -387,6 +435,46 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
       noGoAreaIds: [],
       publishedForRoles: ['child', 'adult', 'supervisor'],
     });
+    if (item.code === 'h01') {
+      cleaningPatterns.push(
+        {
+          id: 'cleaning-pattern-h01-kitchen',
+          homeId,
+          name: 'Только кухня',
+          version: 1,
+          areaIds: [homeAreaIds[1]],
+          mode: 'vacuum_and_wet',
+          quiet: false,
+          petSafe: true,
+          noGoAreaIds: [],
+          publishedForRoles: ['child', 'adult', 'supervisor'],
+        },
+        {
+          id: 'cleaning-pattern-h01-floor-one',
+          homeId,
+          name: 'Весь первый этаж',
+          version: 1,
+          areaIds: homeAreaIds.slice(0, 4),
+          mode: 'vacuum',
+          quiet: false,
+          petSafe: true,
+          noGoAreaIds: [homeAreaIds[3]],
+          publishedForRoles: ['adult', 'supervisor'],
+        },
+        {
+          id: 'cleaning-pattern-h01-quiet-children',
+          homeId,
+          name: 'Тихая детская',
+          version: 1,
+          areaIds: homeAreaIds.slice(5, 7),
+          mode: 'vacuum',
+          quiet: true,
+          petSafe: true,
+          noGoAreaIds: [],
+          publishedForRoles: ['adult', 'supervisor'],
+        },
+      );
+    }
 
     if (item.code === 'h01' || item.code === 'h06') {
       const robot =
@@ -400,7 +488,7 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
         currentAreaId: item.code === 'h06' ? firstAreaId : undefined,
         completedAreaIds: item.code === 'h01' ? [firstAreaId] : [],
         skippedAreaIds: [],
-        blockedReason: item.code === 'h06' ? 'obstacle' : undefined,
+        blockedReason: item.code === 'h06' ? 'maintenance' : undefined,
         revision: 1,
       });
     }
@@ -540,6 +628,15 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
     homeId: 'home-h03',
     role: 'supervisor',
     scope: { homeId: 'home-h03' },
+    assignedAreaIds: [],
+    active: true,
+  });
+  memberships.push({
+    id: 'membership-h06-secondary-supervisor',
+    userId: 'user-h01-supervisor',
+    homeId: 'home-h06',
+    role: 'supervisor',
+    scope: { homeId: 'home-h06' },
     assignedAreaIds: [],
     active: true,
   });

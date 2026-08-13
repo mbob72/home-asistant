@@ -69,6 +69,13 @@ export default function ResidentPlanScreen() {
     identity: runtime.identity,
     homeId: residentHome.homeId,
   });
+  const membership = residentHome.homes.data?.items.find(
+    (item) => item.home.id === residentHome.homeId,
+  )?.membership;
+  const scopedAreaIds = membership?.scope.areaIds;
+  const visiblePlanAreas = (plan.data?.plan.areas ?? []).filter(
+    (area) => !scopedAreaIds || scopedAreaIds.includes(area.areaId),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -77,13 +84,13 @@ export default function ResidentPlanScreen() {
     }, []),
   );
 
-  const selectedAreaId = plan.data?.plan.areas.some((area) => area.areaId === requestedAreaId)
+  const selectedAreaId = visiblePlanAreas.some((area) => area.areaId === requestedAreaId)
     ? requestedAreaId
-    : (plan.data?.plan.areas[0]?.areaId ?? '');
+    : (visiblePlanAreas[0]?.areaId ?? '');
 
   const rooms = useMemo<FloorRoom[]>(
     () =>
-      (plan.data?.plan.areas ?? []).map((area) => {
+      visiblePlanAreas.map((area) => {
         const metadata = catalog.data?.areas.find((candidate) => candidate.id === area.areaId);
         const [first, ...rest] = area.polygon;
         const path = first
@@ -97,12 +104,15 @@ export default function ResidentPlanScreen() {
           labelY: area.labelPoint.y,
         };
       }),
-    [catalog.data?.areas, plan.data?.plan.areas],
+    [catalog.data?.areas, visiblePlanAreas],
   );
   const devices = useMemo<FloorDevice[]>(
     () =>
       (plan.data?.plan.devicePlacements ?? [])
-        .filter((placement) => placement.areaId)
+        .filter(
+          (placement) =>
+            placement.areaId && (!scopedAreaIds || scopedAreaIds.includes(placement.areaId)),
+        )
         .map((placement) => {
           const metadata = catalog.data?.devices.find((device) => device.id === placement.deviceId);
           const kind: FloorDevice['kind'] =
@@ -121,7 +131,7 @@ export default function ResidentPlanScreen() {
             y: placement.point.y,
           };
         }),
-    [catalog.data?.devices, plan.data?.plan.devicePlacements],
+    [catalog.data?.devices, plan.data?.plan.devicePlacements, scopedAreaIds],
   );
   const selectedArea = catalog.data?.areas.find((area) => area.id === selectedAreaId);
   const writableEntities = (catalog.data?.entities ?? []).filter(

@@ -170,19 +170,36 @@ export function validateDatasetReferences(dataset: Dataset): DatasetIssue[] {
         issues,
       ),
     );
-    item.actions.forEach((action, actionIndex) =>
-      requireReference(
-        action.entityId,
-        entityIds,
-        `automations.${index}.actions.${actionIndex}.entityId`,
-        issues,
-      ),
-    );
+    item.actions.forEach((action, actionIndex) => {
+      if ('entityId' in action) {
+        requireReference(
+          action.entityId,
+          entityIds,
+          `automations.${index}.actions.${actionIndex}.entityId`,
+          issues,
+        );
+      } else {
+        requireReference(
+          action.cleaningPatternId,
+          cleaningPatternIds,
+          `automations.${index}.actions.${actionIndex}.cleaningPatternId`,
+          issues,
+        );
+      }
+    });
   });
   dataset.cleaningPatterns.forEach((item, index) => {
     requireReference(item.homeId, homeIds, `cleaningPatterns.${index}.homeId`, issues);
     item.areaIds.forEach((areaId, areaIndex) =>
       requireReference(areaId, areaIds, `cleaningPatterns.${index}.areaIds.${areaIndex}`, issues),
+    );
+    item.noGoAreaIds.forEach((areaId, areaIndex) =>
+      requireReference(
+        areaId,
+        areaIds,
+        `cleaningPatterns.${index}.noGoAreaIds.${areaIndex}`,
+        issues,
+      ),
     );
   });
   dataset.cleaningRuns.forEach((item, index) => {

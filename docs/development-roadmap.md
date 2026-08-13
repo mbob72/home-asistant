@@ -2,7 +2,7 @@
 
 - Статус: active roadmap
 - Актуально на: 2026-08-13
-- Текущий этап: Stage 6 — Resident core vertical slice (`review`)
+- Текущий этап: Stage 7 — Resident complete prototype (`review`)
 - Последний принятый этап: Stage 0 — продукт, сценарии и границы (`accepted` 2026-08-13)
 - Продукты: два кроссплатформенных React Native приложения и общий backend
 - Связанные документы:
@@ -99,7 +99,7 @@ Shared packages содержат общие контракты и механиз
 | Stage 4  | `review`   | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
 | Stage 5  | `review`   | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
 | Stage 6  | `review`   | Resident core vertical slice       | повседневное управление домом                  |
-| Stage 7  | `planned`  | Resident complete prototype        | уборка, автоматизации, безопасность и сервис   |
+| Stage 7  | `review`   | Resident complete prototype        | уборка, автоматизации, безопасность и сервис   |
 | Stage 8  | `planned`  | Technician core vertical slice     | мониторинг портфеля и triage                   |
 | Stage 9  | `planned`  | Technician complete prototype      | диагностика, work orders и выезд               |
 | Stage 10 | `planned`  | Push, offline и resilience         | корректная работа мобильного lifecycle         |
@@ -662,6 +662,14 @@ runtime acceptance требуют устройства/simulator. Evidence: `rep
 - automation conflict объясняется в журнале;
 - privacy tests закрывают child/guest/service boundaries;
 - H01 является полной демонстрацией, H03/H06 дают дополнительные вариации.
+
+### Текущий статус
+
+Stage 7 реализован и находится в `review`: resident app покрывает modes, scoped climate, глубокий
+cleaning lifecycle, versioned automations, safety/resources и service consent. H01 — основной
+showcase, H03/H04/H06 — degraded, safety и maintenance вариации. Backend privacy projection и P0
+workflow acceptance покрыты integration suite; физическая Android/iOS проверка остаётся human gate.
+Evidence: `reports/stage-7.md`, запуск: `docs/demo-runbook.md`.
 
 ## 14. Stage 8 — Technician core vertical slice
 

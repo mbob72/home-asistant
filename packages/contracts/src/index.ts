@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const CONTRACT_VERSION = '2.0.0' as const;
+export const CONTRACT_VERSION = '2.1.0' as const;
 
 export const IdSchema = z.string().regex(/^[a-z0-9][a-z0-9._-]{2,79}$/);
 export const IsoDateTimeSchema = z.iso.datetime({ offset: true });
@@ -223,6 +223,8 @@ export const ResidentActionSchema = z.enum([
   'light.control',
   'scene.run',
   'scene.manage',
+  'automation.manage',
+  'mode.manage',
   'cleaning.run_preset',
   'cleaning.manage',
   'climate.control',
@@ -236,14 +238,22 @@ export type ResidentRole = z.infer<typeof ResidentRoleSchema>;
 export type ResidentAction = z.infer<typeof ResidentActionSchema>;
 
 const residentPermissionMatrix: Record<ResidentRole, ReadonlySet<ResidentAction>> = {
-  child: new Set(['home.read', 'light.control', 'scene.run', 'cleaning.run_preset']),
-  guest: new Set(['home.read', 'light.control', 'scene.run']),
+  child: new Set([
+    'home.read',
+    'light.control',
+    'scene.run',
+    'cleaning.run_preset',
+    'climate.control',
+  ]),
+  guest: new Set(['home.read', 'light.control', 'scene.run', 'climate.control']),
   adult: new Set([
     'home.read',
     'presence.read_household',
     'light.control',
     'scene.run',
     'scene.manage',
+    'automation.manage',
+    'mode.manage',
     'cleaning.run_preset',
     'cleaning.manage',
     'climate.control',
@@ -282,6 +292,10 @@ export const SceneStepSchema = z.object({
   entityId: IdSchema,
   target: StateValueSchema,
 });
+export const AutomationActionSchema = z.union([
+  SceneStepSchema,
+  z.object({ cleaningPatternId: IdSchema }),
+]);
 export const SceneSchema = z.object({
   id: IdSchema,
   homeId: IdSchema,
@@ -309,9 +323,25 @@ export const AutomationSchema = z.object({
   conditions: z.array(
     z.object({ entityId: IdSchema, operator: z.enum(['eq', 'lt', 'gt']), value: StateValueSchema }),
   ),
-  actions: z.array(SceneStepSchema).min(1),
+  actions: z.array(AutomationActionSchema).min(1),
   priority: z.number().int().min(0).max(100),
   summary: z.string().min(1),
+});
+export const VersionedAutomationRequestSchema = AutomationSchema.omit({
+  id: true,
+  homeId: true,
+  version: true,
+}).extend({ expectedVersion: z.number().int().nonnegative() });
+export const AutomationResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  automation: AutomationSchema,
+});
+export const VersionedDeleteRequestSchema = z.object({
+  expectedVersion: z.number().int().positive(),
+});
+export const DeleteResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  deletedId: IdSchema,
 });
 
 export const CleaningPatternSchema = z.object({
@@ -369,6 +399,40 @@ export const ServiceAccessGrantSchema = z.object({
   validFrom: IsoDateTimeSchema,
   validUntil: IsoDateTimeSchema,
   revokedAt: IsoDateTimeSchema.optional(),
+});
+export const ServiceAccessGrantRequestSchema = ServiceAccessGrantSchema.pick({
+  purpose: true,
+  permissions: true,
+  validFrom: true,
+  validUntil: true,
+});
+export const ServiceAccessGrantResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  grant: ServiceAccessGrantSchema,
+});
+export const ResidentServiceRequestSchema = z.object({
+  id: IdSchema,
+  homeId: IdSchema,
+  category: z.enum(['climate', 'cleaning', 'safety', 'other']),
+  summary: z.string().min(3).max(300),
+  status: z.enum(['submitted', 'in_progress', 'completed']),
+  createdAt: IsoDateTimeSchema,
+});
+export const ResidentServiceRequestInputSchema = ResidentServiceRequestSchema.pick({
+  category: true,
+  summary: true,
+});
+export const ResidentSupportResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  homeId: IdSchema,
+  contractActive: z.boolean(),
+  serviceStatus: z.enum(['available', 'degraded', 'unavailable']),
+  grants: z.array(ServiceAccessGrantSchema),
+  requests: z.array(ResidentServiceRequestSchema),
+});
+export const ResidentServiceRequestResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  request: ResidentServiceRequestSchema,
 });
 
 export const DetectionSchema = z.object({
@@ -497,6 +561,7 @@ export const AuditEventSchema = z.object({
     'incident',
     'work_order',
     'grant',
+    'service_request',
   ]),
   subjectId: IdSchema,
   occurredAt: IsoDateTimeSchema,
@@ -518,6 +583,16 @@ export const HomeSnapshotSchema = z.object({
   incidents: z.array(ResidentIncidentSchema),
 });
 export const ChangeSchema = z.discriminatedUnion('resource', [
+  z.object({
+    resource: z.literal('home_mode'),
+    operation: z.literal('upsert'),
+    value: HomeModeSchema,
+  }),
+  z.object({
+    resource: z.literal('home_overlays'),
+    operation: z.literal('upsert'),
+    value: z.array(HomeOverlaySchema),
+  }),
   z.object({
     resource: z.literal('entity_state'),
     operation: z.literal('upsert'),
@@ -646,6 +721,13 @@ export const ResidentActivityResponseSchema = z.object({
   homeId: IdSchema,
   items: z.array(ResidentActivityItemSchema),
 });
+export const ResidentIncidentAcknowledgementSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  incidentId: IdSchema,
+  incidentStatus: IncidentStatusSchema,
+  acknowledgedByResident: z.literal(true),
+  acknowledgedAt: IsoDateTimeSchema,
+});
 export const TransitionRequestSchema = z.object({
   target: z.string().min(1),
   expectedRevision: z.number().int().nonnegative(),
@@ -709,7 +791,10 @@ export const WireContractSchemas = {
   portfolio: PortfolioResponseSchema,
   history: HistoryResponseSchema,
   scene: SceneResponseSchema,
+  automation: AutomationResponseSchema,
   residentActivity: ResidentActivityResponseSchema,
+  residentSupport: ResidentSupportResponseSchema,
+  residentIncidentAcknowledgement: ResidentIncidentAcknowledgementSchema,
   error: ErrorEnvelopeSchema,
 } as const;
 

@@ -17,6 +17,10 @@ flowchart LR
 initial states. H01 — полный resident fixture, H02 heating, H03 vacation/degraded link, H04 leak, H05
 energy, H06 blocked robot, H07 common-cause gateway, H08 normal/maintenance.
 
+Stage 7 уточняет resident fixtures: H01 имеет ровно два cleaning robot, четыре patterns и
+mode/schedule cleaning automations; H06 содержит maintenance block. Supervisor H01 имеет demo access
+к H03/H06, а отдельная H04 identity показывает emergency safety variation.
+
 Все identities, locations, devices, bindings и events синтетические. Coordinates приблизительные.
 H01 plan имеет `curated` provenance: Duplex Apartment используется как reference с attribution, но
 текущая версия не выдаёт schematic geometry за точную IFC extraction.

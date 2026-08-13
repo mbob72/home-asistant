@@ -262,6 +262,11 @@ Supervisor имеет также доступ к H03 как к даче, что 
 Cleaning patterns: `Kitchen after dinner`, `First floor after leaving`, `Children rooms`, `Quiet
 vacuum`, `Wet cleaning without carpets`.
 
+Текущий generated Stage 7 fixture материализует эту концепцию четырьмя проверяемыми presets:
+`Быстрая уборка`, `Только кухня` (vacuum + wet), `Весь первый этаж` (no-go garage) и `Тихая детская`.
+H01 содержит ровно два cleaning robot; automations запускают quick pattern после `away` и full-floor
+pattern по расписанию. H06 даёт отдельный `maintenance` block, который нельзя снять обычным Resume.
+
 Automations включают присутствие/освещённость, CO₂, влажность ванной, открытое окно, уход, приход,
 night route, EV deadline и полив.
 

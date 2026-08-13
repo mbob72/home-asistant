@@ -65,7 +65,7 @@ describe('Stage 4 API', () => {
     const catalog = await app.inject({
       method: 'GET',
       url: '/v1/homes/home-h01/catalog',
-      headers: child,
+      headers: adult,
     });
     const entity = catalog
       .json()
@@ -262,7 +262,12 @@ describe('Stage 4 API', () => {
       url: '/v1/homes/home-h01/catalog',
       headers: adult,
     });
-    const entityId = catalog.json().entities[0].id;
+    const entityId = catalog
+      .json()
+      .entities.find(
+        (entity: { capability: string; writable: boolean }) =>
+          entity.capability === 'switch' && entity.writable,
+      ).id;
     const payload = {
       expectedVersion: 0,
       name: 'Тестовый свет',
@@ -300,6 +305,7 @@ describe('Stage 4 API', () => {
     expect(response.json().items.map((item: { home: { id: string } }) => item.home.id)).toEqual([
       'home-h01',
       'home-h03',
+      'home-h06',
     ]);
   });
 

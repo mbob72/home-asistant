@@ -1,5 +1,5 @@
 {
-  "contractVersion": "2.0.0",
+  "contractVersion": "2.1.0",
   "error": {
     "code": "FORBIDDEN",
     "message": "Action is outside the current home scope",

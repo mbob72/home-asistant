@@ -1,8 +1,12 @@
 import {
   CONTRACT_VERSION,
   CommandRequestSchema,
+  ResidentServiceRequestInputSchema,
+  ServiceAccessGrantRequestSchema,
   SimulatorControlSchema,
   TransitionRequestSchema,
+  VersionedAutomationRequestSchema,
+  VersionedDeleteRequestSchema,
   VersionedSceneRequestSchema,
 } from '@home/contracts';
 import { HomeSimulator, SimulatorError } from '@home/simulator';
@@ -121,6 +125,75 @@ export function createApi(simulator = new HomeSimulator()) {
         request.params.homeId,
         request.params.sceneId,
         VersionedSceneRequestSchema.parse(request.body),
+      ),
+    }),
+  );
+  app.put<{ Params: { homeId: string; automationId: string } }>(
+    '/v1/homes/:homeId/automations/:automationId',
+    async (request) => ({
+      contractVersion: CONTRACT_VERSION,
+      automation: simulator.upsertAutomation(
+        identity(request),
+        request.params.homeId,
+        request.params.automationId,
+        VersionedAutomationRequestSchema.parse(request.body),
+      ),
+    }),
+  );
+  app.delete<{ Params: { homeId: string; automationId: string } }>(
+    '/v1/homes/:homeId/automations/:automationId',
+    async (request) => ({
+      contractVersion: CONTRACT_VERSION,
+      deletedId: simulator.deleteAutomation(
+        identity(request),
+        request.params.homeId,
+        request.params.automationId,
+        VersionedDeleteRequestSchema.parse(request.body).expectedVersion,
+      ),
+    }),
+  );
+  app.get<{ Params: { homeId: string } }>('/v1/homes/:homeId/support', async (request) => ({
+    contractVersion: CONTRACT_VERSION,
+    ...simulator.residentSupport(identity(request), request.params.homeId),
+  }));
+  app.post<{ Params: { homeId: string } }>(
+    '/v1/homes/:homeId/service-requests',
+    async (request) => ({
+      contractVersion: CONTRACT_VERSION,
+      request: simulator.createServiceRequest(
+        identity(request),
+        request.params.homeId,
+        ResidentServiceRequestInputSchema.parse(request.body),
+      ),
+    }),
+  );
+  app.post<{ Params: { homeId: string } }>('/v1/homes/:homeId/service-grants', async (request) => ({
+    contractVersion: CONTRACT_VERSION,
+    grant: simulator.createServiceGrant(
+      identity(request),
+      request.params.homeId,
+      ServiceAccessGrantRequestSchema.parse(request.body),
+    ),
+  }));
+  app.post<{ Params: { homeId: string; grantId: string } }>(
+    '/v1/homes/:homeId/service-grants/:grantId/revoke',
+    async (request) => ({
+      contractVersion: CONTRACT_VERSION,
+      grant: simulator.revokeServiceGrant(
+        identity(request),
+        request.params.homeId,
+        request.params.grantId,
+      ),
+    }),
+  );
+  app.post<{ Params: { homeId: string; incidentId: string } }>(
+    '/v1/homes/:homeId/incidents/:incidentId/acknowledge',
+    async (request) => ({
+      contractVersion: CONTRACT_VERSION,
+      ...simulator.acknowledgeResidentIncident(
+        identity(request),
+        request.params.homeId,
+        request.params.incidentId,
       ),
     }),
   );

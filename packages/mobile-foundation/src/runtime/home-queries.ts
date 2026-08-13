@@ -14,6 +14,7 @@ export const mobileQueryKeys = {
   snapshot: (identity: string, homeId: string) => ['snapshot', identity, homeId] as const,
   changes: (identity: string, homeId: string) => ['changes', identity, homeId] as const,
   activity: (identity: string, homeId: string) => ['activity', identity, homeId] as const,
+  support: (identity: string, homeId: string) => ['support', identity, homeId] as const,
 };
 
 export function useHomeList(input: { api: HomeApiClient; identity: string; active?: boolean }) {
@@ -132,5 +133,19 @@ export function useResidentActivity(input: {
     queryFn: ({ signal }) => input.api.activity(input.homeId, signal),
     enabled: input.active ?? true,
     ...shortPollingQueryOptions(10_000),
+  });
+}
+
+export function useResidentSupport(input: {
+  api: HomeApiClient;
+  identity: string;
+  homeId: string;
+  active?: boolean;
+}) {
+  return useQuery({
+    queryKey: mobileQueryKeys.support(input.identity, input.homeId),
+    queryFn: ({ signal }) => input.api.support(input.homeId, signal),
+    enabled: input.active ?? true,
+    ...shortPollingQueryOptions(15_000),
   });
 }
