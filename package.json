@@ -26,7 +26,7 @@
     "start:api": "npm --workspace @home/api run start",
     "android:resident": "npm --workspace @home/resident-mobile run android",
     "android:technician": "npm --workspace @home/technician-mobile run android",
-    "ios:resident": "npm --workspace @home/resident-mobile run ios",
+    "ios:resident": "node scripts/start-resident-ios.mjs",
     "ios:technician": "npm --workspace @home/technician-mobile run ios",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint apps packages services --max-warnings=0",

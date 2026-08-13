@@ -21,6 +21,11 @@ sequenceDiagram
 
 Server state, revisions, virtual clock и audit принадлежат `services/simulator`. HTTP/auth/error
 boundary принадлежит `services/api`. Mobile никогда не считается authorization authority.
+В live HTTP-процессе virtual clock следует wall time на submit/poll, поэтому short polling доводит
+команду до terminal state без служебного `advance`. Integration tests создают simulator в ручном
+режиме и сохраняют полностью детерминированное управление временем.
+Revision rewind после demo reset трактуется mobile runtime как gap: старый cache не merge-ится с
+новой эпохой, а заменяется свежим snapshot.
 
 Команда запуска: `npm run start:api`, порт 4100. Demo identities задаются header
 `x-demo-user-id`. Resident snapshot не содержит service-only incident summary. Simulator reset и

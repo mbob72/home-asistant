@@ -71,11 +71,18 @@ OpenAPI inventory: `services/api/openapi.json`. Full runtime JSON schemas:
 - сервер возвращает `x-poll-after-ms` и `recommendedPollMs` (сейчас 5000);
 - GET не двигает revision; параллельные clients видят один authoritative order;
 - command `unknown` остаётся активной, затем simulator публикует итог через тот же change log.
+- если demo reset откатывает revision, mobile распознаёт rewind, отбрасывает incremental cache и
+  заново получает authoritative snapshot;
+- запущенный HTTP server синхронизирует virtual clock с wall time при submit/poll, поэтому обычная
+  mobile-команда сама проходит `accepted → terminal` примерно за секунду;
+- injected simulator в integration tests остаётся детерминированным: его время меняется только
+  явным `advance`.
 
 ## Simulator control
 
 Все запросы требуют service identity header. Доступны `reset`, `pause`, `advance` и
-`next_command_outcome`. Например:
+`next_command_outcome`; они нужны для точных failure/time сценариев, а не для обычного исполнения
+команд из приложения. Например:
 
 ```bash
 curl -X POST -H 'content-type: application/json' \

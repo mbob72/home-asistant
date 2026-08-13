@@ -228,6 +228,10 @@ request validation и error envelope. [`services/simulator`](https://github.com/
 владеет authoritative mutable state, permissions, revision log, virtual clock, idempotency и audit.
 Fastify не импортируется в simulator. Подробнее: [Backend и simulator](Backend).
 
+`HomeSimulator` имеет два clock-профиля: live API синхронизирует virtual time с wall clock при
+submit/poll, а injected test instance двигается только через simulator control. Это сохраняет
+воспроизводимость тестов и одновременно позволяет мобильному UI получать confirmed actual state.
+
 ## Mobile runtime (Stage 5)
 
 [`packages/api-client`](https://github.com/mbob72/home-asistant/tree/stages-2-7/packages/api-client)
@@ -342,6 +346,7 @@ flowchart LR
 - screens смешивают orchestration и presentation ради короткого визуального spike;
 - не измерена runtime-плавность плана с 100–300 markers;
 - не проверена кластеризация ста объектов и offline-поведение native map;
-- Maestro flows написаны, но не запущены из-за отсутствующего device toolchain.
+- Android runtime и физические устройства ещё не прошли acceptance; Resident Maestro flow полностью
+  пройден на iPhone 17 Pro / iOS 26.3 Simulator.
 
 Эти пункты являются зафиксированными ограничениями, а не скрытыми возможностями текущей системы.

@@ -109,4 +109,21 @@ describe('revision reconciliation', () => {
       }),
     ).toThrow('Incremental changes do not continue');
   });
+
+  it('rejects a revision rewind after simulator reset', () => {
+    expect(() =>
+      mergeHomeChanges(
+        { ...emptySnapshot, revision: 12 },
+        {
+          contractVersion: CONTRACT_VERSION,
+          homeId: 'home-h01',
+          fromRevision: 12,
+          toRevision: 1,
+          generatedAt: '2026-08-13T12:00:00.000Z',
+          recommendedPollMs: 5000,
+          changes: [],
+        },
+      ),
+    ).toThrow('Incremental changes do not continue');
+  });
 });

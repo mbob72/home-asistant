@@ -214,6 +214,7 @@ export default function ResidentSettingsScreen() {
           {(['home', 'away', 'night', 'vacation'] as const).map((mode) => (
             <ActionButton
               key={mode}
+              testID={`home-mode-${mode}`}
               label={{ home: 'Дома', away: 'Ушли', night: 'Ночь', vacation: 'Отпуск' }[mode]}
               variant={snapshot?.mode === mode ? 'primary' : 'secondary'}
               disabled={!isAdult}
@@ -272,6 +273,7 @@ export default function ResidentSettingsScreen() {
               {[20, 22, 24].map((value) => (
                 <ActionButton
                   key={value}
+                  testID={`climate-${entity.id}-${value}`}
                   label={`${value}°`}
                   variant="secondary"
                   onPress={() => setTemperature(entity.id, value)}
@@ -309,6 +311,7 @@ export default function ResidentSettingsScreen() {
         {incident ? (
           <ActionButton
             label="Я увидел уведомление"
+            testID={`incident-acknowledge-${incident.id}`}
             onPress={() => acknowledge.mutate(incident.id)}
           />
         ) : null}
@@ -339,9 +342,14 @@ export default function ResidentSettingsScreen() {
               <StatusPill label="Фактическое состояние" tone="info" />
             </View>
             <View style={styles.actions}>
-              <ActionButton label="На охрану" onPress={() => setLock(entity.id, true)} />
+              <ActionButton
+                label="На охрану"
+                testID={`security-lock-${entity.id}`}
+                onPress={() => setLock(entity.id, true)}
+              />
               <ActionButton
                 label="Снять"
+                testID={`security-unlock-${entity.id}`}
                 variant="secondary"
                 onPress={() => setLock(entity.id, false)}
               />
@@ -379,7 +387,11 @@ export default function ResidentSettingsScreen() {
           <StatusPill label={`${support.data?.requests.length ?? 0} обращений`} tone="info" />
         </View>
         {isAdult ? (
-          <ActionButton label="Создать обращение" onPress={() => serviceRequest.mutate()} />
+          <ActionButton
+            label="Создать обращение"
+            testID="service-request-create"
+            onPress={() => serviceRequest.mutate()}
+          />
         ) : (
           <DataStateBanner kind="stale" title="Обращения создают adult/supervisor" />
         )}
@@ -410,6 +422,7 @@ export default function ResidentSettingsScreen() {
           {membership?.role === 'supervisor' && !item.revokedAt ? (
             <ActionButton
               label="Отозвать доступ"
+              testID={`service-grant-revoke-${item.id}`}
               variant="quiet"
               onPress={() => revoke.mutate(item.id)}
             />
@@ -417,7 +430,11 @@ export default function ResidentSettingsScreen() {
         </Card>
       ))}
       {membership?.role === 'supervisor' ? (
-        <ActionButton label="Дать доступ на 24 часа" onPress={() => grant.mutate()} />
+        <ActionButton
+          label="Дать доступ на 24 часа"
+          testID="service-grant-create"
+          onPress={() => grant.mutate()}
+        />
       ) : (
         <DataStateBanner kind="stale" title="Grant создаёт только supervisor" />
       )}
@@ -429,6 +446,7 @@ export default function ResidentSettingsScreen() {
           {(['critical', 'all'] as const).map((value) => (
             <ActionButton
               key={value}
+              testID={`notifications-${value}`}
               label={value === 'critical' ? 'Только важные' : 'Все события'}
               variant={notifications.value === value ? 'primary' : 'secondary'}
               onPress={() => notifications.setValue(value)}
@@ -446,6 +464,7 @@ export default function ResidentSettingsScreen() {
           {identities.map(([label, candidate]) => (
             <Pressable
               key={candidate}
+              testID={`identity-${candidate}`}
               accessibilityRole="button"
               accessibilityState={{ selected: runtime.identity === candidate }}
               onPress={() => void runtime.setIdentity(candidate)}

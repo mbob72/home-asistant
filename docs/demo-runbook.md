@@ -55,12 +55,21 @@ EXPO_PUBLIC_API_URL=http://10.0.2.2:4100 npm run android:resident
 
 ## 4. iOS Simulator сейчас
 
-Нужен установленный Xcode с iOS Simulator. Backend остаётся запущенным; simulator видит Mac через
-`127.0.0.1`:
+Нужен установленный Xcode с iOS Simulator. Команда проверяет health и сама запускает локальный
+backend, если порт 4100 ещё не поднят; simulator видит Mac через `127.0.0.1`:
 
 ```bash
 EXPO_PUBLIC_API_URL=http://127.0.0.1:4100 npm run ios:resident
 ```
+
+Это долгоживущий процесс: пока команда работает, работают Metro и запущенный ею backend. После
+`Ctrl+C` оба процесса останавливаются. Если закрыть терминал, открытое в Expo Go приложение останется
+без catalog/snapshot — достаточно снова выполнить ту же команду и нажать `r` в терминале Expo.
+
+Команда заранее поднимает iPhone Simulator и отключает в Expo Go синий плавающий Tools button,
+чтобы он не перекрывал элементы. По умолчанию выбирается уже запущенный simulator либо
+`iPhone 17 Pro`; другое имя можно передать через `IOS_DEVICE`. Dev menu остаётся доступно через
+`Cmd+D` в Simulator или клавишу `m` в терминале Metro.
 
 Если simulator не стартует, открыть Xcode один раз, принять license/install components и выбрать
 `Xcode → Open Developer Tool → Simulator`. Bundle можно независимо проверить командой
@@ -80,6 +89,13 @@ EXPO_PUBLIC_API_URL=http://127.0.0.1:4100 npm run ios:resident
 curl -X POST -H 'content-type: application/json' \
   -H 'x-demo-user-id: user-service-dispatcher' \
   -d '{"action":"reset"}' http://127.0.0.1:4100/v1/simulator/control
+```
+
+Полный iOS black-box flow хранится в `.maestro/resident-stage7-ios.yaml`. Он пройден на iPhone 17
+Pro / iOS 26.3 Simulator и покрывает разделы A–E единым запуском. После установки Maestro повтор:
+
+```bash
+maestro test .maestro/resident-stage7-ios.yaml
 ```
 
 ### A. Дом, план и свет

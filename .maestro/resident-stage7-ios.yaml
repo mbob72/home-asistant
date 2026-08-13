@@ -1,0 +1,266 @@
+appId: host.exp.Exponent
+name: Resident Stage 7 iOS walkthrough
+---
+- launchApp:
+    stopApp: true
+- openLink: exp://127.0.0.1:8081
+- extendedWaitUntil:
+    visible: '.*Дом.*tab.*'
+    timeout: 30000
+- tapOn: '.*Дом.*tab.*'
+- extendedWaitUntil:
+    visible: '.*Добрый вечер.*'
+    timeout: 30000
+
+# SecureStore сохраняет последнюю роль между запусками. Начинаем детерминированно с supervisor H01.
+- tapOn: '.*Настройки.*tab.*'
+- scrollUntilVisible:
+    element:
+      id: 'identity-user-h01-supervisor'
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
+- tapOn:
+    id: 'identity-user-h01-supervisor'
+- tapOn: '.*Дом.*tab.*'
+- extendedWaitUntil:
+    visible: '.*North House.*'
+    timeout: 15000
+
+# Home и portfolio.
+- assertVisible: '.*Lake House.*'
+- assertVisible: '.*Family House.*'
+- assertVisible: '.*Кино.*'
+- assertVisible: '.*Уходим.*'
+- assertVisible: '.*Убрать кухню.*'
+
+# План, выбор комнаты и confirmed actual state после short polling.
+- tapOn: '.*Помещения.*tab.*'
+- assertVisible: '.*Помещения.*'
+- scrollUntilVisible:
+    element: '.*1 ЭТАЖ.*'
+    direction: UP
+# Первая доступная зона H01 выбирается автоматически (Гостиная 1).
+- scrollUntilVisible:
+    element: '.*Включить.*'
+    direction: DOWN
+- tapOn:
+    text: '.*Включить.*'
+    index: 0
+- extendedWaitUntil:
+    visible: '.*actual: Включено.*'
+    timeout: 20000
+
+# Сцены, preview, versioned scene и automation CRUD/toggle.
+- tapOn: '.*Сценарии.*tab.*'
+- assertVisible: '.*Световые паттерны.*'
+- assertVisible: '.*Кино.*'
+- tapOn: '.*Preview.*'
+- tapOn:
+    text: '.*Запустить.*'
+    index: 0
+- scrollUntilVisible:
+    element: '.*accepted: run_scene.*'
+    direction: DOWN
+- assertVisible: '.*accepted: run_scene.*'
+- scrollUntilVisible:
+    element: '.*Создать паттерн «Чтение».*'
+    direction: UP
+- tapOn: '.*Создать паттерн «Чтение».*'
+- extendedWaitUntil:
+    visible: '.*Сохранена версия 1.*'
+    timeout: 10000
+- scrollUntilVisible:
+    element: '.*Создать правило.*'
+    direction: DOWN
+- tapOn: '.*Создать правило.*'
+- extendedWaitUntil:
+    visible: '.*Включена.*'
+    timeout: 10000
+- tapOn: '.*Выключить.*'
+- extendedWaitUntil:
+    visible: '.*Выключена.*'
+    timeout: 10000
+
+# Уборка: start → running → pause → resume → return → cancel.
+- tapOn: '.*Уборка.*tab.*'
+- assertVisible: '.*2 робота.*'
+- assertVisible: '.*Быстрая уборка.*'
+- scrollUntilVisible:
+    element:
+      id: 'cleaning-start-cleaning-pattern-h01-quick'
+    direction: DOWN
+- tapOn:
+    id: 'cleaning-start-cleaning-pattern-h01-quick'
+- scrollUntilVisible:
+    element:
+      id: '.*cleaning-pause.*'
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: '.*cleaning-pause.*'
+- extendedWaitUntil:
+    visible: '.*Продолжить.*'
+    timeout: 20000
+- tapOn:
+    id: '.*cleaning-resume.*'
+- extendedWaitUntil:
+    visible: '.*Пауза.*'
+    timeout: 20000
+- tapOn:
+    id: '.*cleaning-return.*'
+- extendedWaitUntil:
+    visible: '.*Возвращается.*'
+    timeout: 20000
+- tapOn:
+    id: '.*cleaning-cancel.*'
+- extendedWaitUntil:
+    visible: '.*Отменена.*'
+    timeout: 20000
+
+# Modes, climate, perimeter, service consent и notification preference.
+- tapOn: '.*Настройки.*tab.*'
+- scrollUntilVisible:
+    element: '.*Дом и доступ.*'
+    direction: UP
+- assertVisible: '.*Дом и доступ.*'
+- tapOn:
+    id: 'home-mode-away'
+- extendedWaitUntil:
+    visible: '.*Primary mode: away.*'
+    timeout: 20000
+- tapOn:
+    id: 'home-mode-home'
+- extendedWaitUntil:
+    visible: '.*Primary mode: home.*'
+    timeout: 20000
+- scrollUntilVisible:
+    element: '.*22°.*'
+    direction: DOWN
+- tapOn:
+    id: '.*climate.*-22'
+- extendedWaitUntil:
+    visible: '.*actual 22°C.*'
+    timeout: 20000
+- scrollUntilVisible:
+    element: '.*Снять.*'
+    direction: DOWN
+- tapOn:
+    id: '.*security-unlock.*'
+- extendedWaitUntil:
+    visible: '.*Периметр: unlocked.*'
+    timeout: 20000
+- scrollUntilVisible:
+    element: '.*Создать обращение.*'
+    direction: DOWN
+- tapOn:
+    id: 'service-request-create'
+- extendedWaitUntil:
+    visible: '.*Обращение submitted.*'
+    timeout: 10000
+- scrollUntilVisible:
+    element: '.*Дать доступ на 24 часа.*'
+    direction: DOWN
+- tapOn:
+    id: 'service-grant-create'
+- extendedWaitUntil:
+    visible: '.*Удалённая диагностика по обращению.*'
+    timeout: 10000
+- tapOn:
+    id: '.*service-grant-revoke.*'
+- extendedWaitUntil:
+    visible: '.*Отозван.*'
+    timeout: 10000
+- scrollUntilVisible:
+    element: '.*Все события.*'
+    direction: DOWN
+- tapOn:
+    id: 'notifications-all'
+
+# Child получает одну комнату и не может менять primary mode.
+- scrollUntilVisible:
+    element:
+      id: 'identity-user-h01-child'
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
+- tapOn:
+    id: 'identity-user-h01-child'
+- scrollUntilVisible:
+    element: '.*Дом и доступ.*'
+    direction: UP
+- assertVisible: '.*Основной режим меняют adult/supervisor.*'
+- tapOn: '.*Помещения.*tab.*'
+- assertVisible: '.*1 ЭТАЖ · 1 ЗОН.*'
+
+# Guest не получает cleaning presets.
+- tapOn: '.*Настройки.*tab.*'
+- scrollUntilVisible:
+    element:
+      id: 'identity-user-h01-guest'
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
+- tapOn:
+    id: 'identity-user-h01-guest'
+- tapOn: '.*Уборка.*tab.*'
+- extendedWaitUntil:
+    visible: '.*Для этой роли нет опубликованных паттернов.*'
+    timeout: 15000
+
+# Supervisor и H06: maintenance нельзя resume/skip, остаются safe return/cancel.
+- tapOn: '.*Настройки.*tab.*'
+- scrollUntilVisible:
+    element:
+      id: 'identity-user-h01-supervisor'
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
+- tapOn:
+    id: 'identity-user-h01-supervisor'
+- tapOn: '.*Дом.*tab.*'
+- extendedWaitUntil:
+    visible: '.*Family House.*'
+    timeout: 15000
+- tapOn: '.*Family House.*'
+- tapOn: '.*Уборка.*tab.*'
+- scrollUntilVisible:
+    element: '.*Причина: maintenance.*'
+    direction: DOWN
+- assertNotVisible:
+    id: '.*cleaning-resume.*'
+- assertNotVisible:
+    id: '.*cleaning-skip.*'
+- assertVisible:
+    id: '.*cleaning-return.*'
+- assertVisible:
+    id: '.*cleaning-cancel.*'
+
+# H04 safety acknowledgement не закрывает incident.
+- tapOn: '.*Настройки.*tab.*'
+- scrollUntilVisible:
+    element:
+      id: 'identity-user-h04-supervisor'
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
+- tapOn:
+    id: 'identity-user-h04-supervisor'
+- scrollUntilVisible:
+    element: '.*Дом и доступ.*'
+    direction: UP
+- extendedWaitUntil:
+    visible: '.*home-h04 · supervisor.*'
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: '.*incident-acknowledge.*'
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
+- tapOn:
+    id: '.*incident-acknowledge.*'
+- extendedWaitUntil:
+    visible: '.*Получение подтверждено.*'
+    timeout: 10000
+- assertVisible: '.*acknowledgement не означает resolution.*'

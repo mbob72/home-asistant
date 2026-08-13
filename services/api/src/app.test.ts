@@ -157,6 +157,39 @@ describe('Stage 4 API', () => {
     expect(confirmedState).not.toHaveProperty('desired');
   });
 
+  it('advances accepted commands from wall time in live-server mode', async () => {
+    let wallNow = 10_000;
+    const liveApp = createApi(
+      new HomeSimulator(undefined, { realtime: true, wallClock: () => wallNow }),
+    );
+    try {
+      const accepted = await liveApp.inject({
+        method: 'POST',
+        url: '/v1/commands',
+        headers: supervisor,
+        payload: {
+          homeId: 'home-h01',
+          idempotencyKey: 'live-mode-command-001',
+          intent: { kind: 'set_home_mode', mode: 'away' },
+        },
+      });
+      expect(accepted.statusCode).toBe(202);
+      expect(accepted.json().command.status).toBe('accepted');
+
+      wallNow += 1000;
+      const snapshot = await liveApp.inject({
+        method: 'GET',
+        url: '/v1/homes/home-h01/snapshot',
+        headers: supervisor,
+      });
+      expect(snapshot.statusCode).toBe(200);
+      expect(snapshot.json().mode).toBe('away');
+      expect(snapshot.json().activeCommands).toEqual([]);
+    } finally {
+      await liveApp.close();
+    }
+  });
+
   it('reconciles an unknown command later without duplicate execution', async () => {
     await app.inject({
       method: 'POST',

@@ -25,7 +25,7 @@ function correlationId(request: FastifyRequest): string {
   return `corr-${request.id.replaceAll(/[^a-zA-Z0-9-]/g, '')}`;
 }
 
-export function createApi(simulator = new HomeSimulator()) {
+export function createApi(simulator = new HomeSimulator(undefined, { realtime: true })) {
   const app = Fastify({ logger: false });
 
   app.setErrorHandler((error, request, reply) => {

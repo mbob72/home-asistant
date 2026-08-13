@@ -35,6 +35,12 @@ emulator is installed.
 [пошаговый runbook](docs/demo-runbook.md); физическому телефону нужен LAN IP Mac в
 `EXPO_PUBLIC_API_URL`.
 
+Для iOS Simulator одна команда запускает backend, Metro и открывает Resident в Expo Go:
+
+```bash
+npm run ios:resident
+```
+
 Запускайте команды по очереди: каждый Expo dev server занимает отдельный процесс и показывает свой
 QR-код. Для телефона и компьютера предпочтительна одна локальная сеть.
 
@@ -56,5 +62,5 @@ npm run expo:doctor
 npm run export:mobile
 ```
 
-Maestro smoke flows live in `.maestro/`. Stage 1 records local toolchain limitations in
-`reports/stage-1.md` rather than treating missing device evidence as a pass.
+Maestro flows live in `.maestro/`; полный Resident Stage 7 flow пройден на iPhone 17 Pro / iOS 26.3
+Simulator. Physical Android/iPhone остаются отдельным acceptance gate.

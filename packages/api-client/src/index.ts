@@ -247,7 +247,11 @@ const terminalCommands = new Set<Command['status']>([
 ]);
 
 export function mergeHomeChanges(snapshot: HomeSnapshot, changes: HomeChanges): HomeSnapshot {
-  if (snapshot.homeId !== changes.homeId || snapshot.revision !== changes.fromRevision) {
+  if (
+    snapshot.homeId !== changes.homeId ||
+    snapshot.revision !== changes.fromRevision ||
+    changes.toRevision < changes.fromRevision
+  ) {
     throw new ApiClientError(
       409,
       'REVISION_GAP',

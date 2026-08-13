@@ -31,6 +31,10 @@ export class SimulatorError extends Error {
 
 type Change = HomeChanges['changes'][number];
 type ScheduledCommand = { commandId: string; dueAt: number; outcome: Command['status'] };
+export type SimulatorOptions = {
+  realtime?: boolean;
+  wallClock?: () => number;
+};
 type ResidentServiceRequest = {
   id: string;
   homeId: string;
@@ -86,10 +90,16 @@ export class HomeSimulator {
   private commandSequence = 0;
   private serviceRequests: ResidentServiceRequest[] = [];
   private scheduledAutomationRuns = new Set<string>();
+  private readonly realtime: boolean;
+  private readonly wallClock: () => number;
+  private lastWallClockAt: number;
 
-  constructor(source: unknown = datasetJson) {
+  constructor(source: unknown = datasetJson, options: SimulatorOptions = {}) {
     this.dataset = DatasetSchema.parse(source);
     this.virtualNow = Date.parse(this.dataset.generatedAt);
+    this.realtime = options.realtime ?? false;
+    this.wallClock = options.wallClock ?? Date.now;
+    this.lastWallClockAt = this.wallClock();
     for (const home of this.dataset.homes) {
       this.revisions.set(home.id, 1);
       this.changes.set(home.id, []);
@@ -99,6 +109,7 @@ export class HomeSimulator {
   reset() {
     this.dataset = DatasetSchema.parse(datasetJson);
     this.virtualNow = Date.parse(this.dataset.generatedAt);
+    this.lastWallClockAt = this.wallClock();
     this.paused = false;
     this.commands.clear();
     this.idempotency.clear();
@@ -127,6 +138,7 @@ export class HomeSimulator {
   }
 
   pause(paused: boolean) {
+    this.syncRealtimeClock();
     this.paused = paused;
     return this.status();
   }
@@ -137,6 +149,7 @@ export class HomeSimulator {
   }
 
   advance(milliseconds: number) {
+    this.syncRealtimeClock();
     const previousNow = this.virtualNow;
     if (!this.paused) this.virtualNow += milliseconds;
     this.processScheduledAutomations(previousNow, this.virtualNow);
@@ -297,6 +310,7 @@ export class HomeSimulator {
 
   snapshot(userId: string, homeId: string): HomeSnapshot {
     const membership = this.requireResidentHomeAccess(userId, homeId);
+    this.syncRealtimeClock();
     this.processDueCommands();
     const home = this.required(this.dataset.homes, homeId, 'home');
     const siteId = home.siteId;
@@ -337,6 +351,7 @@ export class HomeSimulator {
 
   homeChanges(userId: string, homeId: string, since: number): HomeChanges {
     const membership = this.requireResidentHomeAccess(userId, homeId);
+    this.syncRealtimeClock();
     this.processDueCommands();
     const toRevision = this.revisions.get(homeId) ?? 1;
     return HomeChangesSchema.parse({
@@ -383,6 +398,7 @@ export class HomeSimulator {
     userId: string,
     input: { homeId: string; idempotencyKey: string; intent: Command['intent'] },
   ): Command {
+    this.syncRealtimeClock();
     const membership = this.requireResidentHomeAccess(userId, input.homeId);
     const home = this.required(this.dataset.homes, input.homeId, 'home');
     let areaId: string | undefined;
@@ -967,6 +983,17 @@ export class HomeSimulator {
             : 'failed',
       );
     }
+  }
+
+  private syncRealtimeClock() {
+    if (!this.realtime) return;
+    const wallNow = this.wallClock();
+    const elapsed = Math.max(0, wallNow - this.lastWallClockAt);
+    this.lastWallClockAt = wallNow;
+    if (this.paused || elapsed === 0) return;
+    const previousNow = this.virtualNow;
+    this.virtualNow += elapsed;
+    this.processScheduledAutomations(previousNow, this.virtualNow);
   }
 
   private processScheduledAutomations(from: number, to: number) {

@@ -45,6 +45,15 @@ Self-review выполнен тремя проходами: compile/contracts, s
   «Вечер» — кнопки теперь role/catalog-aware, а canonical H01 scene согласована по имени.
 - первый iOS Simulator screenshot показал overlap hero со status bar — корни обоих клиентов теперь
   имеют явный `SafeAreaProvider` и top `SafeAreaView`; исправление проверено повторным runtime shot.
+- live simulator не двигал virtual clock без service-only `advance`, поэтому mobile-команды могли
+  навсегда оставаться `accepted` — live API теперь синхронизирует clock с wall time на submit/poll,
+  а injected integration tests сохраняют детерминированный manual clock.
+- demo reset мог вернуть revision с 12 к 1, а mobile merge принимал rewind как пустой delta — rewind
+  теперь считается `REVISION_GAP` и вызывает загрузку нового authoritative snapshot.
+- Expo Go 57 показывал плавающий Tools button поверх hero — iOS launcher готовит выбранный simulator
+  и отключает button; Dev Menu остаётся доступно через `Cmd+D`.
+- text-only mobile E2E выбирал невидимые одноимённые controls в длинных ScrollView — важные cleaning,
+  settings, role и safety actions получили стабильные accessibility `testID`.
 - H06 maintenance card визуально предлагала `skip`, хотя recovery заявлен как service-only — backend
   теперь отклоняет resume/skip, UI оставляет только безопасные return/cancel; добавлен regression test.
 
@@ -53,23 +62,25 @@ Self-review выполнен тремя проходами: compile/contracts, s
 - simulator in-memory, physical devices/weather/geofence/push отсутствуют;
 - schedule parser поддерживает canonical five-field fixtures, не является production cron engine;
 - notification delivery/deduplication и persisted encrypted offline cache относятся к Stage 10;
-- визуальная и accessibility приёмка требуют физического Android/iPhone walkthrough.
+- физическая Android/iPhone приёмка остаётся обязательной; iOS Simulator black-box пройден.
 
 ## Verification
 
 | Проверка                        | Результат                    |
 | ------------------------------- | ---------------------------- |
 | `npm run check`                 | passed                       |
-| Vitest                          | 8 suites, 49 tests passed    |
+| Vitest                          | 8 suites, 51 tests passed    |
 | Stage 7 workflow integration    | 11 tests passed              |
 | contract/data/OpenAPI freshness | passed                       |
 | Expo Doctor, оба клиента        | 20/20 + 20/20 passed         |
 | Android/iOS Expo export         | resident + technician passed |
-| iOS Simulator runtime           | Home/Plan/Cleaning passed    |
+| iOS Simulator runtime           | full Resident E2E passed     |
 | HTTP health/role projection     | passed                       |
 | `git diff --check`              | passed                       |
 
 Локальный HTTP smoke подтвердил contract `2.1.0`, child projection одной назначенной комнаты и
-resident support. Resident запущен через Expo Go 57 на iPhone 17 Pro / iOS 26.3 Simulator; вручную
-проверены Home, plan, пять вкладок и H06 maintenance cleaning, включая safe area. Физический Android
-и реальный iPhone остаются human acceptance gate; пошаговый runbook: `docs/demo-runbook.md`.
+resident support. Resident запущен через Expo Go 57 на iPhone 17 Pro / iOS 26.3 Simulator. Maestro
+flow `.maestro/resident-stage7-ios.yaml` единым прогоном подтвердил Home/portfolio, plan и actual
+state, scene/automation, полный cleaning lifecycle, modes/climate/security/service, child/guest
+privacy, H06 maintenance и H04 acknowledgement. Физический Android и реальный iPhone остаются human
+acceptance gate; пошаговый runbook: `docs/demo-runbook.md`.

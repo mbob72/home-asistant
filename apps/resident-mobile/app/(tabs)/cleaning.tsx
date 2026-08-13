@@ -150,6 +150,7 @@ export default function ResidentCleaningScreen() {
               </Text>
               <ActionButton
                 label="Запустить"
+                testID={`cleaning-start-${pattern.id}`}
                 disabled={command.isPending}
                 onPress={() =>
                   send({ kind: 'cleaning_control', action: 'start', patternId: pattern.id })
@@ -208,6 +209,7 @@ export default function ResidentCleaningScreen() {
                     {run.status === 'running' ? (
                       <ActionButton
                         label="Пауза"
+                        testID={`cleaning-pause-${run.id}`}
                         variant="secondary"
                         onPress={() =>
                           send({ kind: 'cleaning_control', action: 'pause', runId: run.id })
@@ -217,6 +219,7 @@ export default function ResidentCleaningScreen() {
                       (run.status === 'blocked' && run.blockedReason !== 'maintenance') ? (
                       <ActionButton
                         label="Продолжить"
+                        testID={`cleaning-resume-${run.id}`}
                         onPress={() =>
                           send({ kind: 'cleaning_control', action: 'resume', runId: run.id })
                         }
@@ -225,6 +228,7 @@ export default function ResidentCleaningScreen() {
                     {run.status !== 'returning' && run.blockedReason !== 'maintenance' ? (
                       <ActionButton
                         label="Пропустить"
+                        testID={`cleaning-skip-${run.id}`}
                         variant="quiet"
                         onPress={() =>
                           send({ kind: 'cleaning_control', action: 'skip', runId: run.id })
@@ -234,6 +238,7 @@ export default function ResidentCleaningScreen() {
                     {run.status !== 'returning' ? (
                       <ActionButton
                         label="На базу"
+                        testID={`cleaning-return-${run.id}`}
                         variant="secondary"
                         onPress={() =>
                           send({ kind: 'cleaning_control', action: 'return', runId: run.id })
@@ -242,6 +247,7 @@ export default function ResidentCleaningScreen() {
                     ) : null}
                     <ActionButton
                       label="Отменить"
+                      testID={`cleaning-cancel-${run.id}`}
                       variant="quiet"
                       onPress={() =>
                         send({ kind: 'cleaning_control', action: 'cancel', runId: run.id })
