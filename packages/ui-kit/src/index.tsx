@@ -146,6 +146,28 @@ export function Divider() {
   return <View style={styles.divider} />;
 }
 
+export function DataStateBanner({
+  kind,
+  title,
+  detail,
+}: {
+  kind: 'loading' | 'empty' | 'error' | 'stale' | 'offline';
+  title: string;
+  detail?: string;
+}) {
+  const tone =
+    kind === 'error' ? 'critical' : kind === 'offline' || kind === 'stale' ? 'warning' : 'info';
+  return (
+    <View
+      accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'polite'}
+      style={[styles.stateBanner, styles[`state_${tone}`]]}
+    >
+      <Text style={styles.stateTitle}>{title}</Text>
+      {detail ? <Text style={styles.stateDetail}>{detail}</Text> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.canvas },
   screenContent: {
@@ -222,4 +244,10 @@ const styles = StyleSheet.create({
     backgroundColor: palette.line,
     marginVertical: space.sm,
   },
+  stateBanner: { borderRadius: 16, borderWidth: 1, padding: space.md, gap: 3 },
+  state_info: { backgroundColor: palette.blueSoft, borderColor: '#C8D5EF' },
+  state_warning: { backgroundColor: palette.amberSoft, borderColor: '#F0D39E' },
+  state_critical: { backgroundColor: palette.redSoft, borderColor: '#EABFBA' },
+  stateTitle: { color: palette.ink, fontWeight: '800', fontSize: 13 },
+  stateDetail: { color: palette.muted, fontSize: 12, lineHeight: 17 },
 });

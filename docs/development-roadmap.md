@@ -2,7 +2,7 @@
 
 - Статус: active roadmap
 - Актуально на: 2026-08-13
-- Текущий этап: Stage 4 — backend, short polling и simulator (`review`)
+- Текущий этап: Stage 5 — общий мобильный фундамент (`review`)
 - Последний принятый этап: Stage 0 — продукт, сценарии и границы (`accepted` 2026-08-13)
 - Продукты: два кроссплатформенных React Native приложения и общий backend
 - Связанные документы:
@@ -97,7 +97,7 @@ Shared packages содержат общие контракты и механиз
 | Stage 2  | `review`   | Общая доменная модель и контракты  | согласованность двух клиентов и backend        |
 | Stage 3  | `review`   | Восемь домов и data pipeline       | качество и воспроизводимость mock data         |
 | Stage 4  | `review`   | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
-| Stage 5  | `planned`  | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
+| Stage 5  | `review`   | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
 | Stage 6  | `planned`  | Resident core vertical slice       | повседневное управление домом                  |
 | Stage 7  | `planned`  | Resident complete prototype        | уборка, автоматизации, безопасность и сервис   |
 | Stage 8  | `planned`  | Technician core vertical slice     | мониторинг портфеля и triage                   |
@@ -530,6 +530,13 @@ stale/offline и корректное pause/resume polling.
 - polling и cache покрыты lifecycle tests;
 - accessibility labels и dynamic text работают на базовых компонентах;
 - offline/stale состояния отличимы визуально и программно.
+
+### Текущий статус
+
+Stage 5 реализован и находится в `review`: оба клиента используют один validated API runtime,
+identity-scoped TanStack Query cache, AppState/NetInfo lifecycle и SecureStore. Standard data states
+добавлены, API client прошёл real localhost smoke, обе platform exports и Expo Doctor зелёные.
+Аппаратная visual/accessibility проверка остаётся условием приёмки. Evidence: `reports/stage-5.md`.
 
 ## 12. Stage 6 — Resident core vertical slice
 

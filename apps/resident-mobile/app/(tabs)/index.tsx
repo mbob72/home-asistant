@@ -1,11 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { shortPollingQueryOptions } from '@home/mobile-foundation';
+import { useLiveHome, useMobileRuntime } from '@home/mobile-foundation';
 import {
   ActionButton,
   Card,
+  DataStateBanner,
   Hero,
   Metric,
   Screen,
@@ -14,21 +14,23 @@ import {
   palette,
 } from '@home/ui-kit';
 
-type HomePulse = { revision: number; observedAt: string };
-
 export default function ResidentHomeScreen() {
   const [screenActive, setScreenActive] = useState(false);
-  const revision = useRef(17);
-  const pulse = useQuery({
-    queryKey: ['resident', 'home-pulse'],
-    queryFn: async ({ signal }): Promise<HomePulse> => {
-      if (signal.aborted) throw new Error('Resident pulse request aborted');
-      revision.current += 1;
-      return { revision: revision.current, observedAt: new Date().toLocaleTimeString('ru-RU') };
-    },
-    enabled: screenActive,
-    ...shortPollingQueryOptions(5_000),
+  const runtime = useMobileRuntime();
+  const live = useLiveHome({
+    api: runtime.api,
+    identity: runtime.identity,
+    homeId: 'home-h01',
+    active: screenActive && runtime.identityHydrated,
   });
+  const snapshot = live.snapshot.data;
+  const temperature = snapshot?.states.find(
+    (state) => state.reported.kind === 'number' && state.reported.unit === '°C',
+  );
+  const lightsOn =
+    snapshot?.states.filter((state) => state.reported.kind === 'boolean' && state.reported.value)
+      .length ?? 0;
+  const incident = snapshot?.incidents[0];
 
   useFocusEffect(
     useCallback(() => {
@@ -46,20 +48,52 @@ export default function ResidentHomeScreen() {
       />
 
       <View style={styles.modeRow}>
-        <StatusPill label="Дома" tone="normal" />
+        <StatusPill label={snapshot?.mode === 'night' ? 'Ночь' : 'Дома'} tone="normal" />
         <Text style={styles.freshness} testID="resident-polling-state">
           {!screenActive
             ? 'Обновление приостановлено'
-            : pulse.isError
-              ? 'Ошибка обновления'
-              : `Данные ${pulse.data?.observedAt ?? 'обновляются'}`}
+            : !runtime.online
+              ? 'Офлайн · сохранённые данные'
+              : live.snapshot.isError || live.changes.isError
+                ? 'Backend недоступен'
+                : snapshot
+                  ? `rev ${snapshot.revision} · ${new Date(snapshot.generatedAt).toLocaleTimeString('ru-RU')}`
+                  : 'Подключение к дому…'}
         </Text>
       </View>
+
+      {!runtime.online ? (
+        <DataStateBanner
+          kind="offline"
+          title="Нет сети"
+          detail="Команды недоступны, показан последний snapshot из памяти приложения."
+        />
+      ) : live.snapshot.isError && !snapshot ? (
+        <DataStateBanner
+          kind="error"
+          title="Не удалось подключиться к дому"
+          detail={`Проверьте API ${runtime.apiBaseUrl}`}
+        />
+      ) : !snapshot ? (
+        <DataStateBanner kind="loading" title="Загружаем состояние дома" />
+      ) : live.changes.isError ? (
+        <DataStateBanner
+          kind="stale"
+          title="Не удаётся обновить данные"
+          detail={`Показан snapshot revision ${snapshot.revision}`}
+        />
+      ) : live.snapshot.isStale ? (
+        <DataStateBanner kind="stale" title="Данные требуют обновления" />
+      ) : null}
 
       <Card style={styles.climateHero}>
         <View style={styles.climateCopy}>
           <Text style={styles.cardEyebrow}>В ДОМЕ</Text>
-          <Text style={styles.temperature}>22°</Text>
+          <Text style={styles.temperature}>
+            {temperature?.reported.kind === 'number'
+              ? `${temperature.reported.value.toFixed(1)}°`
+              : '—'}
+          </Text>
           <Text style={styles.comfort}>Комфортно · CO₂ 612 ppm</Text>
         </View>
         <View style={styles.weatherOrb}>
@@ -70,7 +104,7 @@ export default function ResidentHomeScreen() {
       </Card>
 
       <View style={styles.metrics}>
-        <Metric label="Свет" value="7" detail="групп включено" />
+        <Metric label="Свет" value={String(lightsOn)} detail="активных boolean entities" />
         <Metric label="Энергия" value="3,8 кВт" detail="сейчас" />
       </View>
 
@@ -95,8 +129,10 @@ export default function ResidentHomeScreen() {
           <Text style={styles.attentionSymbol}>≋</Text>
         </View>
         <View style={styles.attentionCopy}>
-          <Text style={styles.attentionTitle}>Фильтр вентиляции</Text>
-          <Text style={styles.attentionText}>Осталось около 12%. Замена не срочная.</Text>
+          <Text style={styles.attentionTitle}>{incident?.title ?? 'Системы в норме'}</Text>
+          <Text style={styles.attentionText}>
+            {incident?.residentSummary ?? 'Новых предупреждений нет.'}
+          </Text>
         </View>
         <Text style={styles.chevron}>›</Text>
       </Card>

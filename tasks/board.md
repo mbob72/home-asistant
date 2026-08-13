@@ -7,7 +7,8 @@
 | Stage 2    | review   | contracts и permissions готовы; см. `reports/stage-2.md`     |
 | Stage 3    | review   | 8 домов воспроизводятся; см. `reports/stage-3.md`            |
 | Stage 4    | review   | API/simulator готовы; см. `reports/stage-4.md`               |
-| Stage 5–12 | planned  | см. `docs/development-roadmap.md`                            |
+| Stage 5    | review   | mobile runtime готов; см. `reports/stage-5.md`               |
+| Stage 6–12 | planned  | см. `docs/development-roadmap.md`                            |
 
 ## Stage 1
 
@@ -36,7 +37,7 @@
 - [x] Добавить JSON Schema generation/freshness check и examples.
 - [x] Покрыть permissions и lifecycle unit tests.
 - [x] Провести code review, устранить замечания и обновить Wiki.
-- [ ] Подтвердить API enforcement на Stage 4.
+- [x] Подтвердить API enforcement на Stage 4.
 
 ## Stage 3
 
@@ -60,4 +61,16 @@
 - [x] Добавить resident privacy projection и version contract 2.0.0.
 - [x] Проверить parallel polling, unknown reconciliation и restart/reset semantics.
 - [x] Сгенерировать и проверять OpenAPI/JSON Schema.
+- [x] Провести code review, устранить замечания и обновить Wiki.
+
+## Stage 5
+
+- [x] Добавить runtime-validated API client и structured errors.
+- [x] Добавить identity-scoped query keys и revision merge.
+- [x] Связать AppState, screen focus и NetInfo с TanStack Query.
+- [x] Добавить SecureStore identity и clear cache при смене роли.
+- [x] Добавить environment API URL без зашитого адреса телефона.
+- [x] Добавить loading/empty/error/stale/offline UI states.
+- [x] Подключить оба dashboard к live API и identity selectors.
+- [x] Пройти tests, Expo Doctor и Android/iOS exports.
 - [x] Провести code review, устранить замечания и обновить Wiki.

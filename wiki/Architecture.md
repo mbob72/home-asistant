@@ -2,9 +2,9 @@
 
 [Главная](Home) · [Roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md) · [ADR](https://github.com/mbob72/home-asistant/tree/main/docs/adr) · [Evidence](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)
 
-Страница описывает фактически реализованные Stage 1–4. `packages/contracts` является wire source of
+Страница описывает фактически реализованные Stage 1–5. `packages/contracts` является wire source of
 truth, `packages/test-fixtures` и `data` владеют canonical portfolio, `services/api` и
-`services/simulator` — авторитетным runtime; `api-client` появится на Stage 5.
+`services/simulator` — авторитетным runtime; `api-client` и общий mobile runtime подключают клиенты.
 
 ## Архитектурные принципы
 
@@ -39,6 +39,7 @@ flowchart TB
     Fixtures["Offline data pipeline<br/>curated → generated"] --> Domain
     API["Backend API<br/>validation · auth · HTTP"] --> Simulator["Simulator<br/>state · revisions · clock"]
     Simulator --> Domain
+    Mobile["Mobile runtime<br/>query · lifecycle · secure identity"] --> API
     Presentation --> Infra
 ```
 
@@ -228,6 +229,14 @@ contracts, но не от приложений или backend. Generated dataset
 request validation и error envelope. [`services/simulator`](https://github.com/mbob72/home-asistant/tree/stages-2-7/services/simulator)
 владеет authoritative mutable state, permissions, revision log, virtual clock, idempotency и audit.
 Fastify не импортируется в simulator. Подробнее: [Backend и simulator](Backend).
+
+## Mobile runtime (Stage 5)
+
+[`packages/api-client`](https://github.com/mbob72/home-asistant/tree/stages-2-7/packages/api-client)
+валидирует wire data и объединяет revisions без platform dependency.
+[`packages/mobile-foundation`](https://github.com/mbob72/home-asistant/tree/stages-2-7/packages/mobile-foundation)
+владеет TanStack Query, AppState, NetInfo, SecureStore и scope-aware hooks. Приложения создают по одному
+runtime provider и не импортируют transport в presentation. Подробнее: [Общий mobile foundation](Mobile-Foundation).
 
 ## Владельцы состояния
 

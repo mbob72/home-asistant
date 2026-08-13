@@ -1,45 +1,56 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { usePersistedString } from '@home/mobile-foundation';
+import { useMobileRuntime } from '@home/mobile-foundation';
 import { Card, Hero, Screen, SectionTitle, StatusPill, palette } from '@home/ui-kit';
 
-const roles = ['supervisor', 'adult', 'child', 'guest'] as const;
+const identities = [
+  ['supervisor', 'user-h01-supervisor'],
+  ['adult', 'user-h01-adult'],
+  ['child', 'user-h01-child'],
+  ['guest', 'user-h01-guest'],
+] as const;
 
 export default function ResidentSettingsScreen() {
-  const role = usePersistedString('@home/stage1/resident-role', 'supervisor');
+  const runtime = useMobileRuntime();
 
   return (
     <Screen>
       <Hero
         eyebrow="Профиль прототипа"
         title="Роль и доступ"
-        subtitle="Переключатель сохраняется локально и помогает проверить разные представления Stage 1."
+        subtitle="Identity сохраняется в native SecureStore; при смене очищается server-state cache."
       />
       <SectionTitle title="Роль в North House" />
       <Card>
         <View style={styles.roles}>
-          {roles.map((candidate) => (
+          {identities.map(([label, candidate]) => (
             <Pressable
               key={candidate}
               accessibilityRole="button"
-              accessibilityState={{ selected: role.value === candidate }}
-              onPress={() => role.setValue(candidate)}
-              style={[styles.role, role.value === candidate && styles.roleSelected]}
+              accessibilityState={{ selected: runtime.identity === candidate }}
+              onPress={() => void runtime.setIdentity(candidate)}
+              style={[styles.role, runtime.identity === candidate && styles.roleSelected]}
             >
-              <Text style={[styles.roleText, role.value === candidate && styles.roleTextSelected]}>
-                {candidate}
+              <Text
+                style={[styles.roleText, runtime.identity === candidate && styles.roleTextSelected]}
+              >
+                {label}
               </Text>
             </Pressable>
           ))}
         </View>
         <View style={styles.persisted}>
-          <StatusPill label={role.hydrated ? 'Сохранено на устройстве' : 'Загрузка'} tone="info" />
+          <StatusPill
+            label={runtime.identityHydrated ? 'Identity сохранён безопасно' : 'Загрузка identity'}
+            tone="info"
+          />
         </View>
       </Card>
       <SectionTitle title="О прототипе" />
       <Card>
         <Text style={styles.description}>
-          Данные полностью синтетические. Stage 1 проверяет React Native, навигацию, визуальный
-          язык, план, локальное хранение и lifecycle polling.
+          Данные полностью синтетические. API: {runtime.apiBaseUrl}. Native identity хранится в
+          SecureStore; на web-preview используется AsyncStorage. Backend всё равно проверяет роль и
+          scope.
         </Text>
       </Card>
     </Screen>
