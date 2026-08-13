@@ -13,14 +13,16 @@ import {
   StatusPill,
   palette,
 } from '@home/ui-kit';
+import { useResidentHome } from '../../src/features/home/runtime';
 
 export default function ResidentHomeScreen() {
   const [screenActive, setScreenActive] = useState(false);
   const runtime = useMobileRuntime();
+  const residentHome = useResidentHome();
   const live = useLiveHome({
     api: runtime.api,
     identity: runtime.identity,
-    homeId: 'home-h01',
+    homeId: residentHome.homeId,
     active: screenActive && runtime.identityHydrated,
   });
   const snapshot = live.snapshot.data;
@@ -44,8 +46,35 @@ export default function ResidentHomeScreen() {
       <Hero
         eyebrow="Четверг · 13 августа"
         title="Добрый вечер"
-        subtitle="North House работает спокойно. Есть две небольшие задачи, которые можно решить позже."
+        subtitle={`${residentHome.homes.data?.items.find((item) => item.home.id === residentHome.homeId)?.home.name ?? 'Дом'} · authoritative snapshot и команды.`}
       />
+
+      {(residentHome.homes.data?.items.length ?? 0) > 1 ? (
+        <View accessibilityLabel="Выбор дома" style={styles.homePicker}>
+          {residentHome.homes.data?.items.map((item) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: residentHome.homeId === item.home.id }}
+              key={item.home.id}
+              onPress={() => residentHome.setHomeId(item.home.id)}
+              style={[
+                styles.homeChip,
+                residentHome.homeId === item.home.id && styles.homeChipSelected,
+              ]}
+            >
+              <Text
+                style={
+                  residentHome.homeId === item.home.id
+                    ? styles.homeChipTextSelected
+                    : styles.homeChipText
+                }
+              >
+                {item.home.name}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
 
       <View style={styles.modeRow}>
         <StatusPill label={snapshot?.mode === 'night' ? 'Ночь' : 'Дома'} tone="normal" />
@@ -151,6 +180,11 @@ export default function ResidentHomeScreen() {
 
 const styles = StyleSheet.create({
   modeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  homePicker: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  homeChip: { borderWidth: 1, borderColor: palette.line, borderRadius: 99, padding: 10 },
+  homeChipSelected: { backgroundColor: palette.forest, borderColor: palette.forest },
+  homeChipText: { color: palette.muted, fontWeight: '700' },
+  homeChipTextSelected: { color: '#FFFFFF', fontWeight: '700' },
   freshness: { color: palette.muted, fontSize: 11, fontWeight: '600' },
   climateHero: {
     minHeight: 190,

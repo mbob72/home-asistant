@@ -60,11 +60,13 @@ export function InteractiveFloorPlan({
   devices = northHouseFloorDevices,
   selectedRoomId,
   onSelectRoom,
+  floorLabel = 'Этаж 1',
 }: {
   rooms?: readonly FloorRoom[];
   devices?: readonly FloorDevice[];
   selectedRoomId?: string;
   onSelectRoom?: (roomId: string) => void;
+  floorLabel?: string;
 }) {
   const [internalSelection, setInternalSelection] = useState(rooms[0]?.id ?? '');
   const selected = selectedRoomId ?? internalSelection;
@@ -128,14 +130,16 @@ export function InteractiveFloorPlan({
     <View>
       <View style={styles.toolbar}>
         <View>
-          <Text style={styles.caption}>ЭТАЖ 1 · 7 ЗОН</Text>
+          <Text style={styles.caption}>
+            {floorLabel.toUpperCase()} · {rooms.length} ЗОН
+          </Text>
           <Text style={styles.hint}>Щипок — масштаб · перетаскивание — обзор</Text>
         </View>
         <Pressable accessibilityRole="button" onPress={reset} style={styles.resetButton}>
           <Text style={styles.resetText}>По размеру</Text>
         </Pressable>
       </View>
-      <View style={styles.viewport} accessibilityLabel="Интерактивный план первого этажа">
+      <View style={styles.viewport} accessibilityLabel={`Интерактивный план: ${floorLabel}`}>
         <GestureDetector gesture={gesture}>
           <Animated.View style={[styles.canvas, animatedStyle]}>
             <Svg width="100%" height="100%" viewBox="0 0 360 500">

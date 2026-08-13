@@ -102,6 +102,11 @@ export function createApi(simulator = new HomeSimulator()) {
       hours,
     );
   });
+  app.get<{ Params: { homeId: string } }>('/v1/homes/:homeId/activity', async (request) => ({
+    contractVersion: CONTRACT_VERSION,
+    homeId: request.params.homeId,
+    items: simulator.residentActivity(identity(request), request.params.homeId),
+  }));
   app.post('/v1/commands', async (request, reply) => {
     const input = CommandRequestSchema.parse(request.body);
     const command = simulator.submitCommand(identity(request), input);

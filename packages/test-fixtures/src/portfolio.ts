@@ -534,6 +534,15 @@ export async function generateDataset(root = process.cwd()): Promise<Dataset> {
       active: true,
     },
   );
+  memberships.push({
+    id: 'membership-h03-secondary-supervisor',
+    userId: 'user-h01-supervisor',
+    homeId: 'home-h03',
+    role: 'supervisor',
+    scope: { homeId: 'home-h03' },
+    assignedAreaIds: [],
+    active: true,
+  });
   grants.push({
     id: 'grant-h01-diagnostics',
     homeId: 'home-h01',

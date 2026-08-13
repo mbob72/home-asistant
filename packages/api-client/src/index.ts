@@ -9,7 +9,10 @@ import {
   HomeSnapshotSchema,
   PlanResponseSchema,
   PortfolioResponseSchema,
+  ResidentActivityResponseSchema,
+  SceneResponseSchema,
   SessionSchema,
+  VersionedSceneRequestSchema,
   type Command,
   type HomeChanges,
   type HomeSnapshot,
@@ -119,6 +122,25 @@ export function createHomeApiClient(options: HomeApiClientOptions) {
         `/v1/homes/${encodeURIComponent(homeId)}/history/${encodeURIComponent(entityId)}?hours=${hours}`,
         HistoryResponseSchema,
         { signal },
+      ),
+    activity: (homeId: string, signal?: AbortSignal) =>
+      request(`/v1/homes/${encodeURIComponent(homeId)}/activity`, ResidentActivityResponseSchema, {
+        signal,
+      }),
+    upsertScene: (
+      homeId: string,
+      sceneId: string,
+      input: z.input<typeof VersionedSceneRequestSchema>,
+      signal?: AbortSignal,
+    ) =>
+      request(
+        `/v1/homes/${encodeURIComponent(homeId)}/scenes/${encodeURIComponent(sceneId)}`,
+        SceneResponseSchema,
+        {
+          method: 'PUT',
+          body: JSON.stringify(VersionedSceneRequestSchema.parse(input)),
+          signal,
+        },
       ),
     command: (input: z.input<typeof CommandRequestSchema>, signal?: AbortSignal) => {
       const body = CommandRequestSchema.parse(input);

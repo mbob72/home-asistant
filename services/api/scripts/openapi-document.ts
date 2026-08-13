@@ -26,6 +26,9 @@ const operations = {
   '/v1/homes/{homeId}/history/{entityId}': {
     get: { summary: 'Deterministic hourly history', security: [{ demoIdentity: [] }] },
   },
+  '/v1/homes/{homeId}/activity': {
+    get: { summary: 'Privacy-aware resident activity journal', security: [{ demoIdentity: [] }] },
+  },
   '/v1/commands': {
     post: { summary: 'Submit idempotent resident command', security: [{ demoIdentity: [] }] },
   },

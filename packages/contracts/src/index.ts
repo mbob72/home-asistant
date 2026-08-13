@@ -628,6 +628,24 @@ export const VersionedSceneRequestSchema = LightingPatternSchema.omit({
   homeId: true,
   version: true,
 }).extend({ expectedVersion: z.number().int().nonnegative() });
+export const SceneResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  scene: LightingPatternSchema,
+});
+export const ResidentActivityItemSchema = z.object({
+  id: IdSchema,
+  action: z.string().min(1),
+  subjectType: AuditEventSchema.shape.subjectType,
+  subjectId: IdSchema,
+  occurredAt: IsoDateTimeSchema,
+  outcome: AuditEventSchema.shape.outcome,
+  actor: z.enum(['you', 'household']),
+});
+export const ResidentActivityResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  homeId: IdSchema,
+  items: z.array(ResidentActivityItemSchema),
+});
 export const TransitionRequestSchema = z.object({
   target: z.string().min(1),
   expectedRevision: z.number().int().nonnegative(),
@@ -690,6 +708,8 @@ export const WireContractSchemas = {
   plan: PlanResponseSchema,
   portfolio: PortfolioResponseSchema,
   history: HistoryResponseSchema,
+  scene: SceneResponseSchema,
+  residentActivity: ResidentActivityResponseSchema,
   error: ErrorEnvelopeSchema,
 } as const;
 

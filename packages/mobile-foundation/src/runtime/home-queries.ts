@@ -13,6 +13,7 @@ export const mobileQueryKeys = {
     ['plan', identity, homeId, floorId] as const,
   snapshot: (identity: string, homeId: string) => ['snapshot', identity, homeId] as const,
   changes: (identity: string, homeId: string) => ['changes', identity, homeId] as const,
+  activity: (identity: string, homeId: string) => ['activity', identity, homeId] as const,
 };
 
 export function useHomeList(input: { api: HomeApiClient; identity: string; active?: boolean }) {
@@ -47,6 +48,21 @@ export function useHomeCatalog(input: {
     queryKey: mobileQueryKeys.catalog(input.identity, input.homeId),
     queryFn: ({ signal }) => input.api.catalog(input.homeId, signal),
     enabled: input.active ?? true,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useHomePlan(input: {
+  api: HomeApiClient;
+  identity: string;
+  homeId: string;
+  floorId: string;
+  active?: boolean;
+}) {
+  return useQuery({
+    queryKey: mobileQueryKeys.plan(input.identity, input.homeId, input.floorId),
+    queryFn: ({ signal }) => input.api.plan(input.homeId, input.floorId, signal),
+    enabled: Boolean(input.floorId) && (input.active ?? true),
     staleTime: 5 * 60_000,
   });
 }
@@ -93,9 +109,28 @@ export function useHomeCommand(input: { api: HomeApiClient; identity: string; ho
   return useMutation({
     mutationFn: (request: z.input<typeof CommandRequestSchema>) => input.api.command(request),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: mobileQueryKeys.changes(input.identity, input.homeId),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: mobileQueryKeys.changes(input.identity, input.homeId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: mobileQueryKeys.activity(input.identity, input.homeId),
+        }),
+      ]);
     },
+  });
+}
+
+export function useResidentActivity(input: {
+  api: HomeApiClient;
+  identity: string;
+  homeId: string;
+  active?: boolean;
+}) {
+  return useQuery({
+    queryKey: mobileQueryKeys.activity(input.identity, input.homeId),
+    queryFn: ({ signal }) => input.api.activity(input.homeId, signal),
+    enabled: input.active ?? true,
+    ...shortPollingQueryOptions(10_000),
   });
 }

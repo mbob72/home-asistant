@@ -6,6 +6,7 @@ import { createApi } from './app';
 
 const adult = { 'x-demo-user-id': 'user-h01-adult' };
 const child = { 'x-demo-user-id': 'user-h01-child' };
+const supervisor = { 'x-demo-user-id': 'user-h01-supervisor' };
 const dispatcher = { 'x-demo-user-id': 'user-service-dispatcher' };
 
 describe('Stage 4 API', () => {
@@ -115,6 +116,17 @@ describe('Stage 4 API', () => {
     expect(first.statusCode).toBe(202);
     expect(duplicate.json().command.id).toBe(first.json().command.id);
 
+    const acceptedSnapshot = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/snapshot',
+      headers: adult,
+    });
+    expect(
+      acceptedSnapshot
+        .json()
+        .states.find((state: { entityId: string }) => state.entityId === entity.id).desired,
+    ).toEqual({ kind: 'boolean', value: true });
+
     await app.inject({
       method: 'POST',
       url: '/v1/simulator/control',
@@ -133,6 +145,16 @@ describe('Stage 4 API', () => {
         .changes.some((change: { resource: string }) => change.resource === 'entity_state'),
     ).toBe(true);
     expect(changes.json().changes.at(-1).value.status).toBe('succeeded');
+    const confirmedSnapshot = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/snapshot',
+      headers: adult,
+    });
+    const confirmedState = confirmedSnapshot
+      .json()
+      .states.find((state: { entityId: string }) => state.entityId === entity.id);
+    expect(confirmedState.reported).toEqual({ kind: 'boolean', value: true });
+    expect(confirmedState).not.toHaveProperty('desired');
   });
 
   it('reconciles an unknown command later without duplicate execution', async () => {
@@ -270,5 +292,179 @@ describe('Stage 4 API', () => {
       headers: dispatcher,
     });
     expect(audit.json().items.at(-1).action).toBe('scene.upsert');
+  });
+
+  it('lets a supervisor choose among assigned homes', async () => {
+    const response = await app.inject({ method: 'GET', url: '/v1/homes', headers: supervisor });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().items.map((item: { home: { id: string } }) => item.home.id)).toEqual([
+      'home-h01',
+      'home-h03',
+    ]);
+  });
+
+  it('previews a scene without changing actual state', async () => {
+    const catalog = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/catalog',
+      headers: adult,
+    });
+    const scene = catalog.json().scenes[0];
+    const before = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/snapshot',
+      headers: adult,
+    });
+    const reportedBefore = before
+      .json()
+      .states.find(
+        (state: { entityId: string }) => state.entityId === scene.steps[0].entityId,
+      ).reported;
+    await app.inject({
+      method: 'POST',
+      url: '/v1/commands',
+      headers: adult,
+      payload: {
+        homeId: 'home-h01',
+        idempotencyKey: 'scene-preview-001',
+        intent: { kind: 'run_scene', sceneId: scene.id, preview: true },
+      },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/v1/simulator/control',
+      headers: dispatcher,
+      payload: { action: 'advance', milliseconds: 1000 },
+    });
+    const after = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/snapshot',
+      headers: adult,
+    });
+    expect(
+      after
+        .json()
+        .states.find((state: { entityId: string }) => state.entityId === scene.steps[0].entityId)
+        .reported,
+    ).toEqual(reportedBefore);
+  });
+
+  it('applies only the first scene step for a partial command', async () => {
+    const catalog = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/catalog',
+      headers: adult,
+    });
+    const entities = catalog
+      .json()
+      .entities.filter((entity: { capability: string }) => entity.capability === 'switch')
+      .slice(0, 2);
+    const before = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/snapshot',
+      headers: adult,
+    });
+    const statesBefore = entities.map(
+      (entity: { id: string }) =>
+        before.json().states.find((state: { entityId: string }) => state.entityId === entity.id)
+          .reported.value,
+    );
+    await app.inject({
+      method: 'PUT',
+      url: '/v1/homes/home-h01/scenes/scene-h01-partial-test',
+      headers: adult,
+      payload: {
+        expectedVersion: 0,
+        name: 'Partial test',
+        steps: entities.map((entity: { id: string }, index: number) => ({
+          entityId: entity.id,
+          target: { kind: 'boolean', value: !statesBefore[index] },
+        })),
+        publishedForRoles: ['adult'],
+        kind: 'lighting',
+        previewSeconds: 10,
+      },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/v1/simulator/control',
+      headers: dispatcher,
+      payload: { action: 'next_command_outcome', outcome: 'partial' },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/v1/commands',
+      headers: adult,
+      payload: {
+        homeId: 'home-h01',
+        idempotencyKey: 'scene-partial-001',
+        intent: { kind: 'run_scene', sceneId: 'scene-h01-partial-test', preview: false },
+      },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/v1/simulator/control',
+      headers: dispatcher,
+      payload: { action: 'advance', milliseconds: 1000 },
+    });
+    const after = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/snapshot',
+      headers: adult,
+    });
+    const valuesAfter = entities.map(
+      (entity: { id: string }) =>
+        after.json().states.find((state: { entityId: string }) => state.entityId === entity.id)
+          .reported.value,
+    );
+    expect(valuesAfter).toEqual([!statesBefore[0], statesBefore[1]]);
+  });
+
+  it('protects scene management and resident activity by role', async () => {
+    const catalog = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/catalog',
+      headers: adult,
+    });
+    const entityId = catalog.json().entities[0].id;
+    const forbidden = await app.inject({
+      method: 'PUT',
+      url: '/v1/homes/home-h01/scenes/scene-h01-child-private',
+      headers: child,
+      payload: {
+        expectedVersion: 0,
+        name: 'Child private',
+        steps: [{ entityId, target: { kind: 'boolean', value: true } }],
+        publishedForRoles: ['child'],
+        kind: 'lighting',
+        previewSeconds: 10,
+      },
+    });
+    expect(forbidden.statusCode).toBe(403);
+
+    await app.inject({
+      method: 'POST',
+      url: '/v1/commands',
+      headers: adult,
+      payload: {
+        homeId: 'home-h01',
+        idempotencyKey: 'adult-private-activity-001',
+        intent: { kind: 'set_home_mode', mode: 'night' },
+      },
+    });
+    const childActivity = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/activity',
+      headers: child,
+    });
+    const adultActivity = await app.inject({
+      method: 'GET',
+      url: '/v1/homes/home-h01/activity',
+      headers: adult,
+    });
+    expect(childActivity.json().items).toHaveLength(0);
+    expect(adultActivity.json().items.some((item: { actor: string }) => item.actor === 'you')).toBe(
+      true,
+    );
   });
 });

@@ -280,6 +280,8 @@ export class HomeSimulator {
       const scene = this.required(this.dataset.scenes, input.intent.sceneId, 'scene');
       if (scene.homeId !== input.homeId)
         throw new SimulatorError('FORBIDDEN', 'Scene is outside command home', 403);
+      if (!scene.publishedForRoles.includes(membership.role))
+        throw new SimulatorError('FORBIDDEN', 'Scene is not published for current role', 403);
     }
     if (input.intent.kind === 'cleaning_control' && input.intent.patternId) {
       const pattern = this.required(
@@ -336,6 +338,21 @@ export class HomeSimulator {
     this.commands.set(command.id, command);
     this.idempotency.set(key, { fingerprint, commandId: command.id });
     this.record(input.homeId, { resource: 'command', operation: 'upsert', value: clone(command) });
+    if (input.intent.kind === 'set_entity') {
+      const intent = input.intent;
+      const state = this.requiredBy(
+        this.dataset.states,
+        (candidate) => candidate.entityId === intent.entityId,
+        'state',
+      );
+      state.desired = clone(intent.target);
+      state.revision += 1;
+      this.record(input.homeId, {
+        resource: 'entity_state',
+        operation: 'upsert',
+        value: clone(state),
+      });
+    }
     this.scheduled.push({
       commandId: command.id,
       dueAt: this.virtualNow + 1000,
@@ -425,6 +442,28 @@ export class HomeSimulator {
     return clone(this.audits.filter((event) => event.siteId === siteId));
   }
 
+  residentActivity(userId: string, homeId: string) {
+    const membership = this.requireResidentHomeAccess(userId, homeId);
+    const siteId = this.required(this.dataset.homes, homeId, 'home').siteId;
+    return this.audits
+      .filter(
+        (event) =>
+          event.siteId === siteId &&
+          (membership.role === 'adult' ||
+            membership.role === 'supervisor' ||
+            event.actorUserId === userId),
+      )
+      .map((event) => ({
+        id: event.id,
+        action: event.action,
+        subjectType: event.subjectType,
+        subjectId: event.subjectId,
+        occurredAt: event.occurredAt,
+        outcome: event.outcome,
+        actor: event.actorUserId === userId ? ('you' as const) : ('household' as const),
+      }));
+  }
+
   private processDueCommands() {
     const due = this.scheduled.filter((item) => item.dueAt <= this.virtualNow);
     this.scheduled = this.scheduled.filter((item) => item.dueAt > this.virtualNow);
@@ -443,6 +482,21 @@ export class HomeSimulator {
         });
       }
       this.applySuccessfulIntent(command);
+      if (item.outcome === 'failed' && command.intent.kind === 'set_entity') {
+        const intent = command.intent;
+        const state = this.requiredBy(
+          this.dataset.states,
+          (candidate) => candidate.entityId === intent.entityId,
+          'state',
+        );
+        state.desired = undefined;
+        state.revision += 1;
+        this.record(command.homeId, {
+          resource: 'entity_state',
+          operation: 'upsert',
+          value: clone(state),
+        });
+      }
       this.record(command.homeId, {
         resource: 'command',
         operation: 'upsert',
@@ -485,6 +539,27 @@ export class HomeSimulator {
     }
     if (command.intent.kind === 'set_home_mode') {
       this.required(this.dataset.homes, command.homeId, 'home').primaryMode = command.intent.mode;
+    }
+    if (command.intent.kind === 'run_scene' && !command.intent.preview) {
+      const scene = this.required(this.dataset.scenes, command.intent.sceneId, 'scene');
+      const steps = command.status === 'partial' ? scene.steps.slice(0, 1) : scene.steps;
+      for (const step of steps) {
+        const state = this.requiredBy(
+          this.dataset.states,
+          (candidate) => candidate.entityId === step.entityId,
+          'state',
+        );
+        state.reported = clone(step.target);
+        state.desired = undefined;
+        state.quality = 'good';
+        state.observedAt = new Date(this.virtualNow).toISOString();
+        state.revision += 1;
+        this.record(command.homeId, {
+          resource: 'entity_state',
+          operation: 'upsert',
+          value: clone(state),
+        });
+      }
     }
   }
 

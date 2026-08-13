@@ -5,9 +5,9 @@ Monorepo for two React Native applications:
 - **Resident Mobile** — everyday home control, lighting patterns and cleaning;
 - **Technician Mobile** — service portfolio, incidents and field work.
 
-The current branch implements Stages 1–5 of the [development roadmap](docs/development-roadmap.md):
+The current branch implements Stages 1–6 of the [development roadmap](docs/development-roadmap.md):
 the mobile foundation, runtime contracts, canonical data, local authoritative API/simulator and
-validated mobile data runtime.
+the first end-to-end Resident workflow.
 Product scenarios and runbooks are in `docs/`.
 
 Архитектурный вход в документацию: [Home Service Mobile Wiki](wiki/Home.md), включая

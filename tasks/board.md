@@ -8,7 +8,8 @@
 | Stage 3    | review   | 8 домов воспроизводятся; см. `reports/stage-3.md`            |
 | Stage 4    | review   | API/simulator готовы; см. `reports/stage-4.md`               |
 | Stage 5    | review   | mobile runtime готов; см. `reports/stage-5.md`               |
-| Stage 6–12 | planned  | см. `docs/development-roadmap.md`                            |
+| Stage 6    | review   | resident core готов; см. `reports/stage-6.md`                |
+| Stage 7–12 | planned  | см. `docs/development-roadmap.md`                            |
 
 ## Stage 1
 
@@ -74,3 +75,16 @@
 - [x] Подключить оба dashboard к live API и identity selectors.
 - [x] Пройти tests, Expo Doctor и Android/iOS exports.
 - [x] Провести code review, устранить замечания и обновить Wiki.
+
+## Stage 6
+
+- [x] Добавить shared home selection и multi-home supervisor.
+- [x] Связать summary, catalog, plan и snapshot с live API.
+- [x] Реализовать свет, dimming, tunable white и шторы через commands.
+- [x] Показывать desired отдельно от actual telemetry.
+- [x] Реализовать create/update/preview/run lighting pattern и version conflict.
+- [x] Реализовать partial execution и privacy-aware activity journal.
+- [x] Проверить child/guest/adult/supervisor permissions на backend.
+- [x] Пройти tests и freshness checks.
+- [x] Провести code review, устранить замечания и обновить Wiki.
+- [ ] Пройти human visual/accessibility acceptance на Android/iOS.

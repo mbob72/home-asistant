@@ -2,7 +2,7 @@
 
 - Статус: active roadmap
 - Актуально на: 2026-08-13
-- Текущий этап: Stage 5 — общий мобильный фундамент (`review`)
+- Текущий этап: Stage 6 — Resident core vertical slice (`review`)
 - Последний принятый этап: Stage 0 — продукт, сценарии и границы (`accepted` 2026-08-13)
 - Продукты: два кроссплатформенных React Native приложения и общий backend
 - Связанные документы:
@@ -98,7 +98,7 @@ Shared packages содержат общие контракты и механиз
 | Stage 3  | `review`   | Восемь домов и data pipeline       | качество и воспроизводимость mock data         |
 | Stage 4  | `review`   | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
 | Stage 5  | `review`   | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
-| Stage 6  | `planned`  | Resident core vertical slice       | повседневное управление домом                  |
+| Stage 6  | `review`   | Resident core vertical slice       | повседневное управление домом                  |
 | Stage 7  | `planned`  | Resident complete prototype        | уборка, автоматизации, безопасность и сервис   |
 | Stage 8  | `planned`  | Technician core vertical slice     | мониторинг портфеля и triage                   |
 | Stage 9  | `planned`  | Technician complete prototype      | диагностика, work orders и выезд               |
@@ -595,6 +595,13 @@ identity-scoped TanStack Query cache, AppState/NetInfo lifecycle и SecureStore.
 - scene preview и actual execution различаются;
 - UI объясняет partial/failed state;
 - plan и list используют один selection state.
+
+### Текущий статус
+
+Stage 6 реализован и находится в `review`: H01 проходит сквозной путь от live summary и плана до
+confirmed device command, lighting pattern и privacy-aware журнала. Backend permission, preview,
+partial execution и desired/actual покрыты integration tests. Platform visual, accessibility и
+runtime acceptance требуют устройства/simulator. Evidence: `reports/stage-6.md`.
 
 ## 13. Stage 7 — Resident complete prototype
 

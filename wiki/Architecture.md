@@ -2,7 +2,7 @@
 
 [Главная](Home) · [Roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md) · [ADR](https://github.com/mbob72/home-asistant/tree/main/docs/adr) · [Evidence](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)
 
-Страница описывает фактически реализованные Stage 1–5. `packages/contracts` является wire source of
+Страница описывает фактически реализованные Stage 1–6. `packages/contracts` является wire source of
 truth, `packages/test-fixtures` и `data` владеют canonical portfolio, `services/api` и
 `services/simulator` — авторитетным runtime; `api-client` и общий mobile runtime подключают клиенты.
 
@@ -76,12 +76,12 @@ Expo Router stack. Tab layouts определяют независимую ин�
 
 ### Resident Mobile
 
-| Экран                                                                                                                | Ответственность                                           |
-| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [`index.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/resident-mobile/app/%28tabs%29/index.tsx)       | обзор дома, комфорт, быстрые сценарии, уборка и freshness |
-| [`plan.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/resident-mobile/app/%28tabs%29/plan.tsx)         | выбор помещения и связь плана с room summary              |
-| [`routines.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/resident-mobile/app/%28tabs%29/routines.tsx) | световые паттерны и сценарии уборки                       |
-| [`settings.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/resident-mobile/app/%28tabs%29/settings.tsx) | демонстрация домашних ролей и persisted preference        |
+| Экран                                                                                                                      | Ответственность                                    |
+| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| [`index.tsx`](https://github.com/mbob72/home-asistant/blob/stages-2-7/apps/resident-mobile/app/%28tabs%29/index.tsx)       | live overview и выбор назначенного дома            |
+| [`plan.tsx`](https://github.com/mbob72/home-asistant/blob/stages-2-7/apps/resident-mobile/app/%28tabs%29/plan.tsx)         | этаж/комната, prepared plan и device commands      |
+| [`routines.tsx`](https://github.com/mbob72/home-asistant/blob/stages-2-7/apps/resident-mobile/app/%28tabs%29/routines.tsx) | lighting pattern create/preview/run и журнал       |
+| [`settings.tsx`](https://github.com/mbob72/home-asistant/blob/main/apps/resident-mobile/app/%28tabs%29/settings.tsx)       | демонстрация домашних ролей и persisted preference |
 
 ### Technician Mobile
 
@@ -169,9 +169,8 @@ sequenceDiagram
     Query->>Source: abort active request
 ```
 
-Сегодня `queryFn` возвращает mock pulse. На Stage 4 та же boundary будет вызывать типизированный API
-client и передавать ему `AbortSignal`. Cache, retry, freshness, deduplication и polling timer уже
-принадлежат TanStack Query, а не screen component.
+Query functions вызывают типизированный API client и передают ему `AbortSignal`. Cache, retry,
+freshness, deduplication и polling timer принадлежат TanStack Query, а не screen component.
 
 ### `usePersistedString`
 
@@ -246,12 +245,13 @@ runtime provider и не импортируют transport в presentation. По�
 | Активность экрана              | локальный screen state + `useFocusEffect` | polling нужен только видимому scope |
 | Foreground/background          | `MobileQueryProvider` + `focusManager`    | единая lifecycle policy             |
 | Timer/cache/retry/cancellation | TanStack Query                            | один server-state owner             |
-| Mock stable catalog            | `packages/domain`                         | временный источник Stage 1          |
+| Stable catalog                 | generated dataset + simulator             | единый авторитетный runtime source  |
 | Полученный polling snapshot    | TanStack Query cache                      | cache не дублируется в UI store     |
-| Выбранная demo role            | `usePersistedString` + AsyncStorage       | безопасная локальная preference     |
+| Выбранная demo identity        | SecureStore + mobile runtime              | cache очищается при смене scope     |
+| Выбранный дом                  | Resident `ResidentHomeProvider`           | общий выбор между resident tabs     |
 | Выбранное помещение            | Resident plan screen                      | часть feature state                 |
 | Camera/pan/zoom                | `InteractiveFloorPlan` SharedValues       | renderer-local state                |
-| Реальные permissions           | не реализованы; будущий backend           | UI не может быть authority          |
+| Реальные permissions           | simulator behind API                      | UI не является authority            |
 
 Главное правило следующих этапов: данные не копируются последовательно между несколькими stores.
 У каждого класса состояния будет ровно один владелец, а feature layer будет собирать view model через
@@ -305,7 +305,14 @@ flowchart TB
 | Server state        | TanStack Query 5                                           |
 | E2E boundary        | Maestro black-box flows                                    |
 
-## Что появится на следующих этапах
+## Resident core (Stage 6)
+
+Resident feature собирает live queries и mutations в route screens; shared home selection находится
+в `apps/resident-mobile/src/features/home/runtime.tsx`. Device commands, scene preview/run и activity
+проходят через общий client/runtime, а permissions и actual state принадлежат simulator. Подробнее:
+[Resident core](Resident-Core).
+
+## Реализованный runtime graph
 
 ```mermaid
 flowchart LR
@@ -317,18 +324,15 @@ flowchart LR
     Simulator --> Dataset["data/generated"]
 ```
 
-- Stage 2: runtime contracts, permissions model и lifecycle invariants.
-- Stage 3: воспроизводимый dataset восьми домов и подготовленные планы.
-- Stage 4: authoritative backend, simulator, commands и short-polling API.
-- Stage 5: общий mobile cache/outbox, secure storage и platform lifecycle.
-
-До реализации этих компонентов архитектурная схема не должна подразумевать, что они уже работают.
+- Stage 2: runtime contracts, permissions model и lifecycle invariants;
+- Stage 3: воспроизводимый dataset восьми домов и подготовленные планы;
+- Stage 4: authoritative backend, simulator, commands и short-polling API;
+- Stage 5: общий mobile cache, secure storage и platform lifecycle;
+- Stage 6: resident plan/device/lighting/activity vertical slice.
 
 ## Текущий технический долг Stage 1
 
 - screens смешивают orchestration и presentation ради короткого визуального spike;
-- server API client отсутствует, query functions пока возвращают локальные mock pulses;
-- fixtures находятся в `domain`, до появления отдельных contracts/test-fixtures;
 - не измерена runtime-плавность плана с 100–300 markers;
 - не проверена кластеризация ста объектов и offline-поведение native map;
 - Maestro flows написаны, но не запущены из-за отсутствующего device toolchain.
