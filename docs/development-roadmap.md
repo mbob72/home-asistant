@@ -2,7 +2,7 @@
 
 - Статус: active roadmap
 - Актуально на: 2026-08-13
-- Текущий этап: Stage 2 — доменная модель, permissions и контракты (`review`)
+- Текущий этап: Stage 3 — data pipeline и canonical восемь домов (`review`)
 - Последний принятый этап: Stage 0 — продукт, сценарии и границы (`accepted` 2026-08-13)
 - Продукты: два кроссплатформенных React Native приложения и общий backend
 - Связанные документы:
@@ -95,7 +95,7 @@ Shared packages содержат общие контракты и механиз
 | Stage 0  | `accepted` | Согласованный продукт и границы    | строим ли мы правильный продукт                |
 | Stage 1  | `review`   | Monorepo и mobile technical spikes | жизнеспособность React Native решений          |
 | Stage 2  | `review`   | Общая доменная модель и контракты  | согласованность двух клиентов и backend        |
-| Stage 3  | `planned`  | Восемь домов и data pipeline       | качество и воспроизводимость mock data         |
+| Stage 3  | `review`   | Восемь домов и data pipeline       | качество и воспроизводимость mock data         |
 | Stage 4  | `planned`  | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
 | Stage 5  | `planned`  | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
 | Stage 6  | `planned`  | Resident core vertical slice       | повседневное управление домом                  |
@@ -396,6 +396,13 @@ Stage 4. Evidence: `reports/stage-2.md`.
 - provenance присутствует у source/derived/synthetic данных;
 - повторный запуск с тем же seed проходит checksum/semantic comparison;
 - в fixture нет реальных персональных данных и secrets.
+
+### Текущий статус
+
+Stage 3 реализован и находится в `review`: одна команда воспроизводит 8 homes / 644 devices / 1420
+entities, contracts и cross-record/privacy/geometry checks проходят. H01 имеет полный двухэтажный
+prepared plan, но v1 осознанно маркирует его `curated`, а не IFC-derived: внешний binary/checksum
+workflow не выполнен и остаётся явным ограничением. Evidence: `reports/stage-3.md`.
 
 ## 10. Stage 4 — backend, short polling и simulator
 

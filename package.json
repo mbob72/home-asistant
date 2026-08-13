@@ -35,9 +35,11 @@
     "test:watch": "vitest",
     "contracts:generate": "npm --workspace @home/contracts run schema:generate",
     "contracts:check": "npm --workspace @home/contracts run schema:check",
+    "data:generate": "npm --workspace @home/test-fixtures run generate",
+    "data:check": "npm --workspace @home/test-fixtures run check",
     "expo:doctor": "npm run doctor --workspaces --if-present",
     "export:mobile": "npm run export:mobile --workspaces --if-present",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run contracts:check && npm test"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run contracts:check && npm run data:check && npm test"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

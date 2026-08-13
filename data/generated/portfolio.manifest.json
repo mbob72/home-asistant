@@ -1,0 +1,77 @@
+{
+  "datasetId": "home-service-eight-homes-v1",
+  "contractVersion": "1.0.0",
+  "generatorVersion": "1.0.0",
+  "seed": 20260813,
+  "epoch": "2026-08-13T12:00:00.000+00:00",
+  "sha256": "3a374a549ef0de1af22849221a1be925fe506c4b8dc90af77703fdeee7b34c0a",
+  "counts": {
+    "sites": 8,
+    "homes": 8,
+    "floors": 14,
+    "areas": 56,
+    "plans": 14,
+    "devices": 644,
+    "entities": 1420,
+    "states": 1420,
+    "users": 35,
+    "incidents": 7,
+    "workOrders": 4
+  },
+  "byHome": {
+    "home-h01": {
+      "devices": 108,
+      "entities": 245,
+      "areas": 8,
+      "incidents": 1
+    },
+    "home-h02": {
+      "devices": 82,
+      "entities": 180,
+      "areas": 8,
+      "incidents": 1
+    },
+    "home-h03": {
+      "devices": 61,
+      "entities": 132,
+      "areas": 8,
+      "incidents": 1
+    },
+    "home-h04": {
+      "devices": 73,
+      "entities": 154,
+      "areas": 4,
+      "incidents": 1
+    },
+    "home-h05": {
+      "devices": 96,
+      "entities": 218,
+      "areas": 8,
+      "incidents": 1
+    },
+    "home-h06": {
+      "devices": 89,
+      "entities": 201,
+      "areas": 8,
+      "incidents": 1
+    },
+    "home-h07": {
+      "devices": 77,
+      "entities": 169,
+      "areas": 8,
+      "incidents": 1
+    },
+    "home-h08": {
+      "devices": 58,
+      "entities": 121,
+      "areas": 4,
+      "incidents": 0
+    }
+  },
+  "validation": {
+    "contract": "passed",
+    "references": "passed",
+    "privacy": "passed",
+    "issueCount": 0
+  }
+}

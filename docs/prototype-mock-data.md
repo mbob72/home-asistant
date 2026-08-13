@@ -1,6 +1,6 @@
 # Данные прототипа: восемь домов, источники и генерация
 
-- Статус: draft для продуктового согласования
+- Статус: реализованная версия v1, Stage 3 `review`
 - Этап: 3 — концепция mock dataset
 - Актуально на: 2026-08-13
 - Область: общие данные resident- и technician-приложений
@@ -23,6 +23,22 @@
 
 Dataset является тестовым сценарием продукта, а не цифровым двойником реальных домов и не доказательством
 работы физического оборудования.
+
+### 1.1 Реализация v1
+
+Канонический вход — `data/curated/portfolio.json`, генератор — `packages/test-fixtures`, результат —
+`data/generated/portfolio.dataset.json` и manifest. Команды:
+
+```bash
+npm run data:generate
+npm run data:check
+```
+
+Версия v1 содержит ровно 8 homes, 644 devices, 1420 entities/states, 14 prepared plans и все
+обязательные initial scenarios H01–H08. Подробный отчёт: `data/reports/data-quality.md`.
+
+В отличие от исходной гипотезы, H01 v1 честно помечен как `curated schematic`: Duplex используется
+как reference, но binary IFC и непроверенные GlobalIds не включены. Решение зафиксировано ADR 0007.
 
 ## 2. Стратегия: один подробный дом и портфель вариантов
 

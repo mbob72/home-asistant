@@ -25,3 +25,9 @@ Stage 1 сохраняет выбранную mock role. Токены, service g
 Финальный Stage 12 требует физических Android/iOS устройств. Stage 1 gate требует обе платформы, но
 локальная среда на 2026-08-13 не содержит Android SDK/ADB, Watchman, CocoaPods и Maestro; iOS
 CoreSimulator недоступен из sandbox. Это ограничение не считается пройденной проверкой.
+
+## A-006 — Duplex является reference, а не заявленным IFC-derived plan
+
+Stage 3 не включает внешний IFC binary и IfcOpenShell toolchain. H01 имеет полный подготовленный
+двухэтажный plan, но его provenance — `curated`; H02–H08 — `synthetic`. Точная IFC fidelity и checksum
+source-файлов потребуют отдельного pipeline/version и не считаются выполненными скрыто.

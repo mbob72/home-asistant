@@ -76,6 +76,32 @@ export function validateDatasetReferences(dataset: Dataset): DatasetIssue[] {
   dataset.areas.forEach((item, index) =>
     requireReference(item.floorId, floorIds, `areas.${index}.floorId`, issues),
   );
+  dataset.plans.forEach((item, index) => {
+    requireReference(item.floorId, floorIds, `plans.${index}.floorId`, issues);
+    item.areas.forEach((area, areaIndex) =>
+      requireReference(area.areaId, areaIds, `plans.${index}.areas.${areaIndex}.areaId`, issues),
+    );
+    item.devicePlacements.forEach((placement, placementIndex) => {
+      requireReference(
+        placement.deviceId,
+        deviceIds,
+        `plans.${index}.devicePlacements.${placementIndex}.deviceId`,
+        issues,
+      );
+      requireReference(
+        placement.floorId,
+        floorIds,
+        `plans.${index}.devicePlacements.${placementIndex}.floorId`,
+        issues,
+      );
+      requireReference(
+        placement.areaId,
+        areaIds,
+        `plans.${index}.devicePlacements.${placementIndex}.areaId`,
+        issues,
+      );
+    });
+  });
   dataset.devices.forEach((item, index) => {
     requireReference(item.homeId, homeIds, `devices.${index}.homeId`, issues);
     requireReference(item.areaId, areaIds, `devices.${index}.areaId`, issues);
@@ -128,6 +154,22 @@ export function validateDatasetReferences(dataset: Dataset): DatasetIssue[] {
   });
   dataset.automations.forEach((item, index) => {
     requireReference(item.homeId, homeIds, `automations.${index}.homeId`, issues);
+    if (item.trigger.kind === 'entity') {
+      requireReference(
+        item.trigger.entityId,
+        entityIds,
+        `automations.${index}.trigger.entityId`,
+        issues,
+      );
+    }
+    item.conditions.forEach((condition, conditionIndex) =>
+      requireReference(
+        condition.entityId,
+        entityIds,
+        `automations.${index}.conditions.${conditionIndex}.entityId`,
+        issues,
+      ),
+    );
     item.actions.forEach((action, actionIndex) =>
       requireReference(
         action.entityId,
@@ -147,6 +189,27 @@ export function validateDatasetReferences(dataset: Dataset): DatasetIssue[] {
     requireReference(item.homeId, homeIds, `cleaningRuns.${index}.homeId`, issues);
     requireReference(item.robotDeviceId, deviceIds, `cleaningRuns.${index}.robotDeviceId`, issues);
     requireReference(item.patternId, cleaningPatternIds, `cleaningRuns.${index}.patternId`, issues);
+    requireReference(item.currentAreaId, areaIds, `cleaningRuns.${index}.currentAreaId`, issues);
+    item.completedAreaIds.forEach((areaId, areaIndex) =>
+      requireReference(
+        areaId,
+        areaIds,
+        `cleaningRuns.${index}.completedAreaIds.${areaIndex}`,
+        issues,
+      ),
+    );
+    item.skippedAreaIds.forEach((areaId, areaIndex) =>
+      requireReference(
+        areaId,
+        areaIds,
+        `cleaningRuns.${index}.skippedAreaIds.${areaIndex}`,
+        issues,
+      ),
+    );
+  });
+  dataset.contracts.forEach((item, index) => {
+    requireReference(item.companyId, companyIds, `contracts.${index}.companyId`, issues);
+    requireReference(item.siteId, siteIds, `contracts.${index}.siteId`, issues);
   });
   dataset.detections.forEach((item, index) => {
     requireReference(item.siteId, siteIds, `detections.${index}.siteId`, issues);

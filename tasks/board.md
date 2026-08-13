@@ -5,7 +5,8 @@
 | Stage 0    | accepted | продукт, сценарии, восемь домов и roadmap приняты 2026-08-13 |
 | Stage 1    | review   | код и bundles готовы; ожидается визуальная проверка          |
 | Stage 2    | review   | contracts и permissions готовы; см. `reports/stage-2.md`     |
-| Stage 3–12 | planned  | см. `docs/development-roadmap.md`                            |
+| Stage 3    | review   | 8 домов воспроизводятся; см. `reports/stage-3.md`            |
+| Stage 4–12 | planned  | см. `docs/development-roadmap.md`                            |
 
 ## Stage 1
 
@@ -35,3 +36,15 @@
 - [x] Покрыть permissions и lifecycle unit tests.
 - [x] Провести code review, устранить замечания и обновить Wiki.
 - [ ] Подтвердить API enforcement на Stage 4.
+
+## Stage 3
+
+- [x] Создать curated manifest, fixed seed и scenario epoch.
+- [x] Сгенерировать 8 homes, plans, 644 devices и 1420 entities/states.
+- [x] Добавить residents, service assignments, scenes, automations, cleaning и incidents.
+- [x] Покрыть обязательные вариации H01–H08.
+- [x] Валидировать contracts, references, privacy и geometry bounds.
+- [x] Добавить byte-for-byte freshness/reproducibility check.
+- [x] Зафиксировать model card, license attribution и честный provenance.
+- [x] Провести code review, устранить замечания и обновить Wiki.
+- [ ] При необходимости продукта добавить точный IFC download/audit/extraction pipeline.

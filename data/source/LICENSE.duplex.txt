@@ -1,0 +1,6 @@
+Reference dataset: buildingSMART Community Sample Test Files / Duplex Apartment.
+Repository license: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Source: https://github.com/buildingsmart-community/Community-Sample-Test-Files
+
+The Home Service prototype does not redistribute the source IFC binaries. Its committed floor scenes
+are curated schematic representations and are explicitly marked as modified/curated data.

@@ -1,0 +1,112 @@
+{
+  "datasetId": "home-service-eight-homes-v1",
+  "seed": 20260813,
+  "epoch": "2026-08-13T12:00:00.000+00:00",
+  "generatorVersion": "1.0.0",
+  "homes": [
+    {
+      "code": "h01",
+      "name": "North House",
+      "region": "Московская область",
+      "timezone": "Europe/Moscow",
+      "latitude": 55.755,
+      "longitude": 37.617,
+      "status": "warning",
+      "devices": 108,
+      "entities": 245,
+      "floors": 2,
+      "scenario": "ventilation_filter_and_completed_cleaning"
+    },
+    {
+      "code": "h02",
+      "name": "Pine House",
+      "region": "Ленинградская область",
+      "timezone": "Europe/Moscow",
+      "latitude": 59.938,
+      "longitude": 30.315,
+      "status": "major",
+      "devices": 82,
+      "entities": 180,
+      "floors": 2,
+      "scenario": "second_floor_heating_failure"
+    },
+    {
+      "code": "h03",
+      "name": "Lake House",
+      "region": "Республика Карелия",
+      "timezone": "Europe/Moscow",
+      "latitude": 61.784,
+      "longitude": 34.346,
+      "status": "offline",
+      "devices": 61,
+      "entities": 132,
+      "floors": 2,
+      "scenario": "vacation_degraded_link"
+    },
+    {
+      "code": "h04",
+      "name": "Garden House",
+      "region": "Краснодарский край",
+      "timezone": "Europe/Moscow",
+      "latitude": 45.036,
+      "longitude": 38.975,
+      "status": "critical",
+      "devices": 73,
+      "entities": 154,
+      "floors": 1,
+      "scenario": "critical_leak_valve_closed"
+    },
+    {
+      "code": "h05",
+      "name": "Solar House",
+      "region": "Свердловская область",
+      "timezone": "Asia/Yekaterinburg",
+      "latitude": 56.838,
+      "longitude": 60.605,
+      "status": "warning",
+      "devices": 96,
+      "entities": 218,
+      "floors": 2,
+      "scenario": "explainable_ev_load_limit"
+    },
+    {
+      "code": "h06",
+      "name": "Family House",
+      "region": "Республика Татарстан",
+      "timezone": "Europe/Moscow",
+      "latitude": 55.796,
+      "longitude": 49.106,
+      "status": "warning",
+      "devices": 89,
+      "entities": 201,
+      "floors": 2,
+      "scenario": "cleaning_robot_blocked"
+    },
+    {
+      "code": "h07",
+      "name": "Smart Cottage",
+      "region": "Новосибирская область",
+      "timezone": "Asia/Novosibirsk",
+      "latitude": 55.008,
+      "longitude": 82.935,
+      "status": "major",
+      "devices": 77,
+      "entities": 169,
+      "floors": 2,
+      "scenario": "common_cause_gateway_failure"
+    },
+    {
+      "code": "h08",
+      "name": "Baltic House",
+      "region": "Калининградская область",
+      "timezone": "Europe/Kaliningrad",
+      "latitude": 54.71,
+      "longitude": 20.51,
+      "status": "normal",
+      "devices": 58,
+      "entities": 121,
+      "floors": 1,
+      "scenario": "normal_with_planned_maintenance"
+    }
+  ]
+}

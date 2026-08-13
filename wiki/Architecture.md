@@ -2,9 +2,9 @@
 
 [Главная](Home) · [Roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md) · [ADR](https://github.com/mbob72/home-asistant/tree/main/docs/adr) · [Evidence](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)
 
-Страница описывает фактически реализованные Stage 1–2. `packages/contracts` теперь является wire
-source of truth; `api-client`, `services/api`, `services/simulator` и data pipeline появятся на
-следующих этапах.
+Страница описывает фактически реализованные Stage 1–3. `packages/contracts` является wire source of
+truth, `packages/test-fixtures` и `data` владеют canonical portfolio; `api-client`, `services/api` и
+`services/simulator` появятся на следующих этапах.
 
 ## Архитектурные принципы
 
@@ -36,6 +36,7 @@ flowchart TB
     Presentation --> Domain
     Data --> Domain
     Data --> Infra
+    Fixtures["Offline data pipeline<br/>curated → generated"] --> Domain
     Presentation --> Infra
 ```
 
@@ -211,6 +212,13 @@ TanStack Query исполняет short-polling timer, bounded retry, cache, ded
 
 Native map, SVG и gestures остаются platform adapters presentation-слоя. Собственных polling timers
 и отдельного polling store в проекте больше нет.
+
+## Offline data pipeline (Stage 3)
+
+[`packages/test-fixtures`](https://github.com/mbob72/home-asistant/tree/stages-2-7/packages/test-fixtures)
+читает небольшой curated manifest и детерминированно создаёт `data/generated`. Pipeline зависит от
+contracts, но не от приложений или backend. Generated dataset нельзя редактировать вручную; freshness
+и SHA проверяет общая команда. Подробности: [Данные восьми домов](Data).
 
 ## Владельцы состояния
 

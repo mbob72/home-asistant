@@ -10,6 +10,7 @@ Wiki даёт короткий маршрут по системе и не дуб
 | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | [Архитектура по слоям](Architecture)                                                                              | границы слоёв, разрешённые зависимости, владельцы состояния и карта каталогов |
 | [Контракты и права](Contracts)                                                                                    | wire schemas, lifecycle и scoped permission matrix                            |
+| [Данные восьми домов](Data)                                                                                       | generator, provenance, counts и сценарии H01–H08                              |
 | [Сценарии жителя](https://github.com/mbob72/home-asistant/blob/main/docs/resident-app-scenarios.md)               | роли ребёнок, гость, взрослый, супервизор и resident workflows                |
 | [Приложение технической службы](https://github.com/mbob72/home-asistant/blob/main/docs/technician-app-concept.md) | портфель домов, аварии, диагностика и работы                                  |
 | [Данные прототипа](https://github.com/mbob72/home-asistant/blob/main/docs/prototype-mock-data.md)                 | восемь домов, планы, устройства, события и provenance                         |
@@ -34,10 +35,10 @@ flowchart LR
     Contracts --> TechnicianApp
     Contracts --> API
     API -.-> Simulator["Simulator<br/>8 домов"]
-    Dataset["Prepared plans<br/>catalog · scenarios"] -.-> Simulator
+    Dataset["Stage 3 dataset<br/>plans · catalog · scenarios"] --> Simulator
 ```
 
-Stage 1 mobile foundation и Stage 2 wire contracts реализованы. Пунктиром показан ещё не реализованный
+Stage 1 mobile foundation, Stage 2 contracts и Stage 3 dataset реализованы. Пунктиром показан ещё не реализованный
 backend. Клиенты пока используют Stage 1 fixtures; runtime-validated API подключается на Stage 5.
 
 ## Два клиента, одна предметная область
@@ -53,7 +54,7 @@ backend. Клиенты пока используют Stage 1 fixtures; runtime-
 
 ## Текущий статус
 
-Stage 2 находится в `review`; Stage 1 также ожидает аппаратную visual/runtime-проверку. Актуальный статус находится в
+Stage 3 находится в `review`; Stage 1 также ожидает аппаратную visual/runtime-проверку. Актуальный статус находится в
 [roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md), а результаты
 проверок — в [stage report](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md).
 
