@@ -4,7 +4,8 @@
 | ---------- | -------- | ------------------------------------------------------------ |
 | Stage 0    | accepted | продукт, сценарии, восемь домов и roadmap приняты 2026-08-13 |
 | Stage 1    | review   | код и bundles готовы; ожидается визуальная проверка          |
-| Stage 2–12 | planned  | см. `docs/development-roadmap.md`                            |
+| Stage 2    | review   | contracts и permissions готовы; см. `reports/stage-2.md`     |
+| Stage 3–12 | planned  | см. `docs/development-roadmap.md`                            |
 
 ## Stage 1
 
@@ -22,3 +23,15 @@
 - [x] Записать итоговые evidence и limitations.
 - [x] Передать команды визуального запуска и перевести Stage 1 в review.
 - [ ] Получить визуальную обратную связь на Android/iOS и принять либо доработать Stage 1.
+
+## Stage 2
+
+- [x] Описать runtime contracts пространства, каталога и prepared plan.
+- [x] Описать resident/service roles, scoped permissions и grants.
+- [x] Описать scenes, automations, cleaning lifecycle, incidents и work orders.
+- [x] Разделить command intent, desired и actual state.
+- [x] Добавить snapshot/change-set/error wire envelopes.
+- [x] Добавить JSON Schema generation/freshness check и examples.
+- [x] Покрыть permissions и lifecycle unit tests.
+- [x] Провести code review, устранить замечания и обновить Wiki.
+- [ ] Подтвердить API enforcement на Stage 4.

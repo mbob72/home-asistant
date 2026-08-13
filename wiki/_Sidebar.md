@@ -2,6 +2,7 @@
 
 - [Главная](Home)
 - [Архитектура по слоям](Architecture)
+- [Контракты и права](Contracts)
 - Продукт
   - [Сценарии жителя](https://github.com/mbob72/home-asistant/blob/main/docs/resident-app-scenarios.md)
   - [Приложение технической службы](https://github.com/mbob72/home-asistant/blob/main/docs/technician-app-concept.md)
@@ -11,4 +12,5 @@
   - [ADR](https://github.com/mbob72/home-asistant/tree/main/docs/adr)
   - [Отчёт об изменениях](Stage-1-Changes)
   - [Stage 1 evidence](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)
+  - [Stage 2 evidence](https://github.com/mbob72/home-asistant/blob/stages-2-7/reports/stage-2.md)
   - [Карта задач](https://github.com/mbob72/home-asistant/blob/main/tasks/board.md)

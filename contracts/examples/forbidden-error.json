@@ -1,0 +1,8 @@
+{
+  "contractVersion": "1.0.0",
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Action is outside the current home scope",
+    "correlationId": "corr-forbidden-001"
+  }
+}

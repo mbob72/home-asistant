@@ -1,0 +1,13 @@
+{
+  "contractVersion": "1.0.0",
+  "homeId": "home-h01",
+  "revision": 42,
+  "generatedAt": "2026-08-13T12:00:00.000+00:00",
+  "recommendedPollMs": 5000,
+  "mode": "home",
+  "overlays": [],
+  "states": [],
+  "activeCommands": [],
+  "cleaningRuns": [],
+  "incidents": []
+}

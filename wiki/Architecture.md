@@ -2,9 +2,9 @@
 
 [Главная](Home) · [Roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md) · [ADR](https://github.com/mbob72/home-asistant/tree/main/docs/adr) · [Evidence](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)
 
-Эта страница описывает фактически реализованный Stage 1. Будущие каталоги `contracts`, `api-client`,
-`services/api`, `services/simulator` и data pipeline отмечены отдельно и не считаются частью текущего
-runtime.
+Страница описывает фактически реализованные Stage 1–2. `packages/contracts` теперь является wire
+source of truth; `api-client`, `services/api`, `services/simulator` и data pipeline появятся на
+следующих этапах.
 
 ## Архитектурные принципы
 
@@ -15,7 +15,8 @@ runtime.
 5. TanStack Query владеет server state и short polling; polling работает только для активного экрана
    и активного приложения.
 6. Raw IFC, credentials, реальные персональные данные и точные адреса домов не попадают в клиенты.
-7. Backend в будущем остаётся источником истины и единственным местом проверки прав.
+7. `packages/contracts` задаёт runtime-валидируемую wire-модель; backend остаётся единственным местом
+   фактической проверки прав.
 
 ## Схема слоёв
 
@@ -25,7 +26,7 @@ flowchart TB
     Features["2 · Application / features<br/>resident и technician workflows"]
     Presentation["3 · Presentation / rendering<br/>screens · UI kit · floor plan · map"]
     Data["4 · State and data orchestration<br/>TanStack Query · focus · persistence"]
-    Domain["5 · Domain<br/>типы · fixtures · чистые selectors"]
+    Domain["5 · Domain и contracts<br/>Zod wire schemas · fixtures · selectors"]
     Infra["6 · Infrastructure and platform<br/>QueryClient · AsyncStorage · AppState · native SDK"]
 
     Composition --> Features
@@ -174,6 +175,13 @@ Hook хранит только безопасную preference — выбран�
 используется для credentials, grants, точного offline-пакета дома или авторитетного server state.
 
 ## Слой 5 — Domain
+
+### Wire contracts (Stage 2)
+
+[`packages/contracts`](https://github.com/mbob72/home-asistant/tree/stages-2-7/packages/contracts)
+содержит Zod runtime schemas, permission/lifecycle guards и cross-record validation. Generated
+`contracts/domain.schema.json` проверяется на freshness в общей команде `npm run check`. Подробности:
+[Контракты и права](Contracts).
 
 [`packages/domain`](https://github.com/mbob72/home-asistant/tree/main/packages/domain) сейчас содержит:
 

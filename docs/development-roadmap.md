@@ -2,7 +2,7 @@
 
 - Статус: active roadmap
 - Актуально на: 2026-08-13
-- Текущий этап: Stage 1 — monorepo, toolchain и технические spikes (`review`)
+- Текущий этап: Stage 2 — доменная модель, permissions и контракты (`review`)
 - Последний принятый этап: Stage 0 — продукт, сценарии и границы (`accepted` 2026-08-13)
 - Продукты: два кроссплатформенных React Native приложения и общий backend
 - Связанные документы:
@@ -94,7 +94,7 @@ Shared packages содержат общие контракты и механиз
 | -------- | ---------- | ---------------------------------- | ---------------------------------------------- |
 | Stage 0  | `accepted` | Согласованный продукт и границы    | строим ли мы правильный продукт                |
 | Stage 1  | `review`   | Monorepo и mobile technical spikes | жизнеспособность React Native решений          |
-| Stage 2  | `planned`  | Общая доменная модель и контракты  | согласованность двух клиентов и backend        |
+| Stage 2  | `review`   | Общая доменная модель и контракты  | согласованность двух клиентов и backend        |
 | Stage 3  | `planned`  | Восемь домов и data pipeline       | качество и воспроизводимость mock data         |
 | Stage 4  | `planned`  | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
 | Stage 5  | `planned`  | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
@@ -318,6 +318,13 @@ checks, Expo Doctor и Android/iOS bundle export пройдены. Runtime-пр�
 - permission checks имеют тестируемые inputs;
 - contracts генерируются и проверяются автоматически;
 - изменения contract version документированы.
+
+### Текущий статус
+
+Stage 2 реализован и находится в `review`: wire source of truth, permission inputs, lifecycle guards,
+JSON Schema freshness и contract examples покрыты автоматическими проверками. Первая версия не имеет
+предыдущего major fixture; фактическая permission enforcement и API contract routes проверяются на
+Stage 4. Evidence: `reports/stage-2.md`.
 
 ## 9. Stage 3 — data pipeline и canonical восемь домов
 
