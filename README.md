@@ -5,9 +5,9 @@ Monorepo for two React Native applications:
 - **Resident Mobile** — everyday home control, lighting patterns and cleaning;
 - **Technician Mobile** — service portfolio, incidents and field work.
 
-The current implementation is Stage 1 of the [development roadmap](docs/development-roadmap.md): a
-visual and technical foundation built with Expo/React Native. Product scenarios and mock-data design
-are in `docs/`.
+The current branch implements Stages 1–4 of the [development roadmap](docs/development-roadmap.md):
+the mobile foundation, runtime contracts, canonical data and local authoritative API/simulator.
+Product scenarios and runbooks are in `docs/`.
 
 Архитектурный вход в документацию: [Home Service Mobile Wiki](wiki/Home.md), включая
 [описание текущей архитектуры по слоям](wiki/Architecture.md).
@@ -32,6 +32,16 @@ emulator is installed.
 
 Запускайте команды по очереди: каждый Expo dev server занимает отдельный процесс и показывает свой
 QR-код. Для телефона и компьютера предпочтительна одна локальная сеть.
+
+## Backend prototype
+
+```bash
+npm run start:api
+curl http://127.0.0.1:4100/health
+```
+
+API uses only synthetic data and the explicit mock header `x-demo-user-id`. Routes, polling
+semantics and identities are documented in [docs/backend.md](docs/backend.md).
 
 ## Verify
 

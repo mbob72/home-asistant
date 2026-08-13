@@ -2,9 +2,9 @@
 
 [Главная](Home) · [Roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md) · [ADR](https://github.com/mbob72/home-asistant/tree/main/docs/adr) · [Evidence](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)
 
-Страница описывает фактически реализованные Stage 1–3. `packages/contracts` является wire source of
-truth, `packages/test-fixtures` и `data` владеют canonical portfolio; `api-client`, `services/api` и
-`services/simulator` появятся на следующих этапах.
+Страница описывает фактически реализованные Stage 1–4. `packages/contracts` является wire source of
+truth, `packages/test-fixtures` и `data` владеют canonical portfolio, `services/api` и
+`services/simulator` — авторитетным runtime; `api-client` появится на Stage 5.
 
 ## Архитектурные принципы
 
@@ -37,6 +37,8 @@ flowchart TB
     Data --> Domain
     Data --> Infra
     Fixtures["Offline data pipeline<br/>curated → generated"] --> Domain
+    API["Backend API<br/>validation · auth · HTTP"] --> Simulator["Simulator<br/>state · revisions · clock"]
+    Simulator --> Domain
     Presentation --> Infra
 ```
 
@@ -219,6 +221,13 @@ Native map, SVG и gestures остаются platform adapters presentation-сл
 читает небольшой curated manifest и детерминированно создаёт `data/generated`. Pipeline зависит от
 contracts, но не от приложений или backend. Generated dataset нельзя редактировать вручную; freshness
 и SHA проверяет общая команда. Подробности: [Данные восьми домов](Data).
+
+## Backend runtime (Stage 4)
+
+[`services/api`](https://github.com/mbob72/home-asistant/tree/stages-2-7/services/api) отвечает за HTTP,
+request validation и error envelope. [`services/simulator`](https://github.com/mbob72/home-asistant/tree/stages-2-7/services/simulator)
+владеет authoritative mutable state, permissions, revision log, virtual clock, idempotency и audit.
+Fastify не импортируется в simulator. Подробнее: [Backend и simulator](Backend).
 
 ## Владельцы состояния
 

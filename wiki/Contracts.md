@@ -23,6 +23,7 @@ flowchart LR
 - acknowledgement incident не равно resolution;
 - dataset validator ищет duplicate IDs, dangling references и credential-like fields.
 
-Версия wire contract — `1.0.0`. JSON Schema: `contracts/domain.schema.json`. Полная permission matrix,
+Текущая wire version — `2.0.0`: Stage 4 выделил resident incident projection без service-only text и
+добавил API response schemas. JSON Schema: `contracts/domain.schema.json`. Полная permission matrix,
 правила версионирования и команды проверки находятся в `docs/contracts.md`; evidence —
 `reports/stage-2.md`.

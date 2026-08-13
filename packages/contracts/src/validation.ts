@@ -273,3 +273,17 @@ const incidentTransitions: Record<string, readonly string[]> = {
 export function canTransitionIncident(from: string, to: string): boolean {
   return incidentTransitions[from]?.includes(to) ?? false;
 }
+
+const workOrderTransitions: Record<string, readonly string[]> = {
+  draft: ['assigned', 'cancelled'],
+  assigned: ['en_route', 'in_progress', 'cancelled'],
+  en_route: ['in_progress', 'cancelled'],
+  in_progress: ['monitoring', 'cancelled'],
+  monitoring: ['completed', 'in_progress'],
+  completed: [],
+  cancelled: [],
+};
+
+export function canTransitionWorkOrder(from: string, to: string): boolean {
+  return workOrderTransitions[from]?.includes(to) ?? false;
+}

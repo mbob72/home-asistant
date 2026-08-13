@@ -6,3 +6,4 @@ package-lock.json
 data/source
 data/generated
 contracts/domain.schema.json
+services/api/openapi.json

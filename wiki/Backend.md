@@ -1,0 +1,31 @@
+# Backend, polling и simulator
+
+[Главная](Home) · [Архитектура](Architecture) · [Контракты](Contracts) · [Данные](Data) · [Полный runbook](https://github.com/mbob72/home-asistant/blob/stages-2-7/docs/backend.md)
+
+Stage 4 добавляет реальный Fastify API и deterministic in-memory simulator:
+
+```mermaid
+sequenceDiagram
+    participant App
+    participant API
+    participant Sim as Simulator
+    App->>API: GET snapshot
+    API->>Sim: authorize + atomic projection
+    Sim-->>App: revision 10
+    App->>API: POST command + idempotency key
+    API->>Sim: authorize referenced home/entity
+    Sim-->>App: accepted
+    App->>API: GET changes?since=10
+    Sim-->>App: command + state, revision 13
+```
+
+Server state, revisions, virtual clock и audit принадлежат `services/simulator`. HTTP/auth/error
+boundary принадлежит `services/api`. Mobile никогда не считается authorization authority.
+
+Команда запуска: `npm run start:api`, порт 4100. Demo identities задаются header
+`x-demo-user-id`. Resident snapshot не содержит service-only incident summary. Simulator reset и
+управление outcome доступны только service identity.
+
+В self-review закрыты cross-home resource reference, anonymous simulator control, реально не
+подключённые API tests, non-monotonic work order и unknown reconciliation. Evidence:
+`reports/stage-4.md`.

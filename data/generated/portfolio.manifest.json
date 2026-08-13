@@ -1,10 +1,10 @@
 {
   "datasetId": "home-service-eight-homes-v1",
-  "contractVersion": "1.0.0",
+  "contractVersion": "2.0.0",
   "generatorVersion": "1.0.0",
   "seed": 20260813,
   "epoch": "2026-08-13T12:00:00.000+00:00",
-  "sha256": "3a374a549ef0de1af22849221a1be925fe506c4b8dc90af77703fdeee7b34c0a",
+  "sha256": "de6408db5e2c2f9dc310396645de6f4dfbd6fc746534bf2a09e105f2ee8b77a7",
   "counts": {
     "sites": 8,
     "homes": 8,

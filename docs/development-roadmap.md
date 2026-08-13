@@ -2,7 +2,7 @@
 
 - Статус: active roadmap
 - Актуально на: 2026-08-13
-- Текущий этап: Stage 3 — data pipeline и canonical восемь домов (`review`)
+- Текущий этап: Stage 4 — backend, short polling и simulator (`review`)
 - Последний принятый этап: Stage 0 — продукт, сценарии и границы (`accepted` 2026-08-13)
 - Продукты: два кроссплатформенных React Native приложения и общий backend
 - Связанные документы:
@@ -96,7 +96,7 @@ Shared packages содержат общие контракты и механиз
 | Stage 1  | `review`   | Monorepo и mobile technical spikes | жизнеспособность React Native решений          |
 | Stage 2  | `review`   | Общая доменная модель и контракты  | согласованность двух клиентов и backend        |
 | Stage 3  | `review`   | Восемь домов и data pipeline       | качество и воспроизводимость mock data         |
-| Stage 4  | `planned`  | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
+| Stage 4  | `review`   | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
 | Stage 5  | `planned`  | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
 | Stage 6  | `planned`  | Resident core vertical slice       | повседневное управление домом                  |
 | Stage 7  | `planned`  | Resident complete prototype        | уборка, автоматизации, безопасность и сервис   |
@@ -479,6 +479,13 @@ workflow не выполнен и остаётся явным ограничен
 - неизвестный результат команды безопасно reconciles;
 - simulator восстанавливается в известный seed/state;
 - OpenAPI/JSON Schema и examples актуальны.
+
+### Текущий статус
+
+Stage 4 реализован и находится в `review`: API реально запускается, authoritative snapshot/change
+log и команды работают поверх resettable virtual clock, права проверяются backend. Integration tests
+закрывают isolation, idempotency, concurrency, unknown reconciliation и privacy projection. Persistent
+storage/production auth не входят в прототип. Evidence: `reports/stage-4.md`.
 
 ## 11. Stage 5 — общий мобильный фундамент
 

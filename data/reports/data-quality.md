@@ -4,7 +4,8 @@
 - Seed: `20260813`
 - Epoch: `2026-08-13T12:00:00.000+00:00`
 - Generator: `1.0.0`
-- SHA-256: `3a374a549ef0de1af22849221a1be925fe506c4b8dc90af77703fdeee7b34c0a`
+- Contract: `2.0.0`
+- SHA-256: `de6408db5e2c2f9dc310396645de6f4dfbd6fc746534bf2a09e105f2ee8b77a7`
 
 ## Результат
 

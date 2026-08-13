@@ -6,7 +6,8 @@
 | Stage 1    | review   | код и bundles готовы; ожидается визуальная проверка          |
 | Stage 2    | review   | contracts и permissions готовы; см. `reports/stage-2.md`     |
 | Stage 3    | review   | 8 домов воспроизводятся; см. `reports/stage-3.md`            |
-| Stage 4–12 | planned  | см. `docs/development-roadmap.md`                            |
+| Stage 4    | review   | API/simulator готовы; см. `reports/stage-4.md`               |
+| Stage 5–12 | planned  | см. `docs/development-roadmap.md`                            |
 
 ## Stage 1
 
@@ -48,3 +49,15 @@
 - [x] Зафиксировать model card, license attribution и честный provenance.
 - [x] Провести code review, устранить замечания и обновить Wiki.
 - [ ] При необходимости продукта добавить точный IFC download/audit/extraction pipeline.
+
+## Stage 4
+
+- [x] Реализовать session, home, portfolio, catalog, plan, snapshot, changes и history API.
+- [x] Реализовать idempotent commands и optimistic concurrency.
+- [x] Реализовать virtual clock, reset и управляемые command outcomes.
+- [x] Enforce resident home/area и service site assignment на backend.
+- [x] Добавить incident/work-order lifecycle и audit.
+- [x] Добавить resident privacy projection и version contract 2.0.0.
+- [x] Проверить parallel polling, unknown reconciliation и restart/reset semantics.
+- [x] Сгенерировать и проверять OpenAPI/JSON Schema.
+- [x] Провести code review, устранить замечания и обновить Wiki.

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const CONTRACT_VERSION = '1.0.0' as const;
+export const CONTRACT_VERSION = '2.0.0' as const;
 
 export const IdSchema = z.string().regex(/^[a-z0-9][a-z0-9._-]{2,79}$/);
 export const IsoDateTimeSchema = z.iso.datetime({ offset: true });
@@ -400,6 +400,7 @@ export const IncidentSchema = z.object({
   revision: z.number().int().nonnegative(),
   openedAt: IsoDateTimeSchema,
 });
+export const ResidentIncidentSchema = IncidentSchema.omit({ serviceSummary: true });
 export const WorkOrderStatusSchema = z.enum([
   'draft',
   'assigned',
@@ -492,6 +493,7 @@ export const AuditEventSchema = z.object({
     'scene',
     'automation',
     'cleaning_run',
+    'command',
     'incident',
     'work_order',
     'grant',
@@ -513,7 +515,7 @@ export const HomeSnapshotSchema = z.object({
   states: z.array(EntityStateSchema),
   activeCommands: z.array(CommandSchema),
   cleaningRuns: z.array(CleaningRunSchema),
-  incidents: z.array(IncidentSchema),
+  incidents: z.array(ResidentIncidentSchema),
 });
 export const ChangeSchema = z.discriminatedUnion('resource', [
   z.object({
@@ -565,6 +567,81 @@ export const ErrorEnvelopeSchema = z.object({
   }),
 });
 
+export const SessionSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  user: UserSchema,
+  residentMemberships: z.array(HomeMembershipSchema),
+  serviceAssignments: z.array(ServiceAssignmentSchema),
+});
+export const HomeListItemSchema = z.object({
+  home: HomeSchema,
+  site: SiteSchema,
+  membership: HomeMembershipSchema.optional(),
+});
+export const HomeListResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  items: z.array(HomeListItemSchema),
+});
+export const CatalogResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  home: HomeSchema,
+  floors: z.array(FloorSchema),
+  areas: z.array(AreaSchema),
+  devices: z.array(DeviceSchema),
+  entities: z.array(EntitySchema),
+  scenes: z.array(LightingPatternSchema),
+  automations: z.array(AutomationSchema),
+  cleaningPatterns: z.array(CleaningPatternSchema),
+});
+export const PlanResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  plan: PreparedFloorSceneSchema,
+});
+export const CommandRequestSchema = z.object({
+  homeId: IdSchema,
+  idempotencyKey: z.string().min(8).max(100),
+  intent: CommandIntentSchema,
+});
+export const CommandResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  command: CommandSchema,
+});
+export const PortfolioResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  sites: z.array(SiteSchema),
+  incidents: z.array(IncidentSchema),
+  workOrders: z.array(WorkOrderSchema),
+});
+export const HistoryPointSchema = z.object({
+  at: IsoDateTimeSchema,
+  value: StateValueSchema,
+  quality: StateQualitySchema,
+});
+export const HistoryResponseSchema = z.object({
+  contractVersion: z.literal(CONTRACT_VERSION),
+  entityId: IdSchema,
+  points: z.array(HistoryPointSchema),
+  nextCursor: z.string().optional(),
+});
+export const VersionedSceneRequestSchema = LightingPatternSchema.omit({
+  id: true,
+  homeId: true,
+  version: true,
+}).extend({ expectedVersion: z.number().int().nonnegative() });
+export const TransitionRequestSchema = z.object({
+  target: z.string().min(1),
+  expectedRevision: z.number().int().nonnegative(),
+});
+export const SimulatorControlSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('reset') }),
+  z.object({ action: z.literal('pause'), paused: z.boolean() }),
+  z.object({ action: z.literal('advance'), milliseconds: z.number().int().min(0).max(86400000) }),
+  z.object({
+    action: z.literal('next_command_outcome'),
+    outcome: z.enum(['succeeded', 'partial', 'failed', 'unknown']),
+  }),
+]);
+
 export const DatasetSchema = z.object({
   contractVersion: z.literal(CONTRACT_VERSION),
   generatedAt: IsoDateTimeSchema,
@@ -598,12 +675,21 @@ export type HomeSnapshot = z.infer<typeof HomeSnapshotSchema>;
 export type HomeChanges = z.infer<typeof HomeChangesSchema>;
 export type Command = z.infer<typeof CommandSchema>;
 export type EntityState = z.infer<typeof EntityStateSchema>;
+export type AuditEvent = z.infer<typeof AuditEventSchema>;
 
 export const WireContractSchemas = {
   dataset: DatasetSchema,
   homeSnapshot: HomeSnapshotSchema,
   homeChanges: HomeChangesSchema,
   command: CommandSchema,
+  commandRequest: CommandRequestSchema,
+  commandResponse: CommandResponseSchema,
+  session: SessionSchema,
+  homeList: HomeListResponseSchema,
+  catalog: CatalogResponseSchema,
+  plan: PlanResponseSchema,
+  portfolio: PortfolioResponseSchema,
+  history: HistoryResponseSchema,
   error: ErrorEnvelopeSchema,
 } as const;
 

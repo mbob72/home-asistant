@@ -23,12 +23,13 @@
   "scripts": {
     "start:resident": "npm --workspace @home/resident-mobile run start",
     "start:technician": "npm --workspace @home/technician-mobile run start",
+    "start:api": "npm --workspace @home/api run start",
     "android:resident": "npm --workspace @home/resident-mobile run android",
     "android:technician": "npm --workspace @home/technician-mobile run android",
     "ios:resident": "npm --workspace @home/resident-mobile run ios",
     "ios:technician": "npm --workspace @home/technician-mobile run ios",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "eslint apps packages --max-warnings=0",
+    "lint": "eslint apps packages services --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -37,9 +38,11 @@
     "contracts:check": "npm --workspace @home/contracts run schema:check",
     "data:generate": "npm --workspace @home/test-fixtures run generate",
     "data:check": "npm --workspace @home/test-fixtures run check",
+    "api:openapi:generate": "npm --workspace @home/api run openapi:generate",
+    "api:openapi:check": "npm --workspace @home/api run openapi:check",
     "expo:doctor": "npm run doctor --workspaces --if-present",
     "export:mobile": "npm run export:mobile --workspaces --if-present",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run contracts:check && npm run data:check && npm test"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run contracts:check && npm run data:check && npm run api:openapi:check && npm test"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

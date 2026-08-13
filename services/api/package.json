@@ -1,0 +1,19 @@
+{
+  "name": "@home/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "start": "node --import tsx src/server.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "openapi:generate": "node --import tsx scripts/generate-openapi.ts",
+    "openapi:check": "node --import tsx scripts/check-openapi.ts"
+  },
+  "dependencies": {
+    "@home/contracts": "*",
+    "@home/simulator": "*",
+    "fastify": "^5.5.0",
+    "zod": "^4.1.5"
+  }
+}

@@ -9,7 +9,7 @@ import {
   canTransitionCommand,
   isResidentActionAllowed,
 } from './index';
-import { canTransitionIncident } from './validation';
+import { canTransitionIncident, canTransitionWorkOrder } from './validation';
 
 const membership = HomeMembershipSchema.parse({
   id: 'membership-h01-child',
@@ -98,5 +98,11 @@ describe('permission and lifecycle invariants', () => {
     expect(canTransitionIncident('acknowledged', 'resolved')).toBe(false);
     expect(canTransitionIncident('resolved', 'monitoring')).toBe(true);
     expect(canTransitionIncident('closed', 'open')).toBe(false);
+  });
+
+  it('prevents work orders from skipping evidence states', () => {
+    expect(canTransitionWorkOrder('assigned', 'en_route')).toBe(true);
+    expect(canTransitionWorkOrder('assigned', 'completed')).toBe(false);
+    expect(canTransitionWorkOrder('monitoring', 'in_progress')).toBe(true);
   });
 });

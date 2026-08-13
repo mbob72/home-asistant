@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
-import { WireContractSchemas } from '../src/index';
+import { CONTRACT_VERSION, WireContractSchemas } from '../src/index';
 
 export function createSchemaDocument() {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: 'Home Service Mobile wire contracts',
-    version: '1.0.0',
+    version: CONTRACT_VERSION,
     definitions: Object.fromEntries(
       Object.entries(WireContractSchemas).map(([name, contract]) => [
         name,
