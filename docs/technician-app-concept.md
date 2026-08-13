@@ -8,6 +8,7 @@
 - Связанные документы:
   - [сценарии приложения жителя](resident-app-scenarios.md)
   - [данные прототипа](prototype-mock-data.md)
+  - [дорожная карта разработки](development-roadmap.md)
 
 ## 1. Назначение продукта
 
