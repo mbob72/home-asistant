@@ -1,0 +1,11 @@
+appId: dev.homeasistant.resident
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Добрый вечер'
+- tapOn: 'Помещения'
+- assertVisible: 'Интерактивный план первого этажа'
+- tapOn: 'Кухня'
+- assertVisible: 'Кухня'
+- tapOn: 'Сценарии'
+- assertVisible: 'Создать световой паттерн'

@@ -2,10 +2,12 @@
 
 - Статус: active roadmap
 - Актуально на: 2026-08-13
-- Текущий этап: Stage 1 — monorepo, toolchain и технические spikes (`planned`)
+- Текущий этап: Stage 1 — monorepo, toolchain и технические spikes (`review`)
 - Последний принятый этап: Stage 0 — продукт, сценарии и границы (`accepted` 2026-08-13)
 - Продукты: два кроссплатформенных React Native приложения и общий backend
 - Связанные документы:
+  - [Wiki: текущая архитектура по слоям](../wiki/Architecture.md)
+  - [Отчёт об изменениях Stage 1](../reports/stage-1-changes.md)
   - [сценарии приложения жителя](resident-app-scenarios.md)
   - [концепция приложения технической службы](technician-app-concept.md)
   - [данные прототипа](prototype-mock-data.md)
@@ -62,7 +64,6 @@ home-assistant/
 │   ├── domain/
 │   ├── contracts/
 │   ├── api-client/
-│   ├── polling/
 │   ├── mobile-foundation/
 │   ├── floor-plan/
 │   ├── ui-kit/
@@ -89,21 +90,21 @@ Shared packages содержат общие контракты и механиз
 
 ## 4. Карта этапов
 
-| Этап | Статус | Результат | Главный проверяемый риск |
-|---|---|---|---|
-| Stage 0 | `accepted` | Согласованный продукт и границы | строим ли мы правильный продукт |
-| Stage 1 | `planned` | Monorepo и mobile technical spikes | жизнеспособность React Native решений |
-| Stage 2 | `planned` | Общая доменная модель и контракты | согласованность двух клиентов и backend |
-| Stage 3 | `planned` | Восемь домов и data pipeline | качество и воспроизводимость mock data |
-| Stage 4 | `planned` | Backend, polling и simulator | авторитетное состояние и команды без WebSocket |
-| Stage 5 | `planned` | Общий мобильный фундамент | lifecycle, cache и platform parity |
-| Stage 6 | `planned` | Resident core vertical slice | повседневное управление домом |
-| Stage 7 | `planned` | Resident complete prototype | уборка, автоматизации, безопасность и сервис |
-| Stage 8 | `planned` | Technician core vertical slice | мониторинг портфеля и triage |
-| Stage 9 | `planned` | Technician complete prototype | диагностика, work orders и выезд |
-| Stage 10 | `planned` | Push, offline и resilience | корректная работа мобильного lifecycle |
-| Stage 11 | `planned` | Сквозная приёмка и hardening | права, privacy, accessibility, performance |
-| Stage 12 | `planned` | Демонстрационный релиз | воспроизводимый запуск и handoff |
+| Этап     | Статус     | Результат                          | Главный проверяемый риск                       |
+| -------- | ---------- | ---------------------------------- | ---------------------------------------------- |
+| Stage 0  | `accepted` | Согласованный продукт и границы    | строим ли мы правильный продукт                |
+| Stage 1  | `review`   | Monorepo и mobile technical spikes | жизнеспособность React Native решений          |
+| Stage 2  | `planned`  | Общая доменная модель и контракты  | согласованность двух клиентов и backend        |
+| Stage 3  | `planned`  | Восемь домов и data pipeline       | качество и воспроизводимость mock data         |
+| Stage 4  | `planned`  | Backend, polling и simulator       | авторитетное состояние и команды без WebSocket |
+| Stage 5  | `planned`  | Общий мобильный фундамент          | lifecycle, cache и platform parity             |
+| Stage 6  | `planned`  | Resident core vertical slice       | повседневное управление домом                  |
+| Stage 7  | `planned`  | Resident complete prototype        | уборка, автоматизации, безопасность и сервис   |
+| Stage 8  | `planned`  | Technician core vertical slice     | мониторинг портфеля и triage                   |
+| Stage 9  | `planned`  | Technician complete prototype      | диагностика, work orders и выезд               |
+| Stage 10 | `planned`  | Push, offline и resilience         | корректная работа мобильного lifecycle         |
+| Stage 11 | `planned`  | Сквозная приёмка и hardening       | права, privacy, accessibility, performance     |
+| Stage 12 | `planned`  | Демонстрационный релиз             | воспроизводимый запуск и handoff               |
 
 ```text
 Stage 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12
@@ -185,7 +186,7 @@ Stage 0 принят пользователем 2026-08-13. Зафиксиров
 
 Открытые вопросы в продуктовых документах не блокируют приёмку Stage 0: они остаются явными и должны
 быть закрыты соответствующими ADR, assumptions или scope decisions до реализации затрагиваемой
-функции. Stage 1 пока имеет статус `planned` и начинается только после отдельного подтверждения.
+функции. Stage 1 начат по подтверждению пользователя и передан на визуальное ревью 2026-08-13.
 
 ## 7. Stage 1 — monorepo, toolchain и технические spikes
 
@@ -223,7 +224,7 @@ Stage 0 принят пользователем 2026-08-13. Зафиксиров
 - React Native distribution model;
 - workspace/package manager;
 - navigation;
-- server-state cache и polling coordinator;
+- TanStack Query server-state cache и React Native polling lifecycle adapter;
 - UI state;
 - plan rendering technology;
 - map provider;
@@ -244,6 +245,13 @@ Stage 0 принят пользователем 2026-08-13. Зафиксиров
 - выбранные библиотеки совместимы с целевым React Native режимом;
 - зафиксированы ADR и измерения spikes;
 - структура не содержит бизнес-логики, продублированной между приложениями.
+
+### Текущий статус
+
+Stage 1 находится в `review`: workspace, оба приложения и обязательные spikes реализованы; static
+checks, Expo Doctor и Android/iOS bundle export пройдены. Runtime-проверка на Android/iOS и
+субъективная оценка плавности плана требуют устройства или simulator/emulator и остаются условиями
+перехода в `accepted`. Evidence и точные ограничения записаны в `reports/stage-1.md`.
 
 ## 8. Stage 2 — доменная модель, permissions и контракты
 
@@ -469,7 +477,7 @@ Stage 0 принят пользователем 2026-08-13. Зафиксиров
 - app bootstrap, environment и session lifecycle;
 - navigation shells обоих приложений;
 - API client с runtime validation;
-- polling coordinator по active screen/app state;
+- TanStack Query policies по active screen/app state;
 - cache, revision reconciliation и invalidation;
 - secure token storage;
 - локальная настройка языка/timezone/display units;
@@ -852,18 +860,18 @@ stale/offline и корректное pause/resume polling.
 
 ### Финальная матрица устройств
 
-| Проверка | Android | iOS |
-|---|---:|---:|
-| Установка Resident Mobile | физическое устройство | физический iPhone |
-| Установка Technician Mobile | физическое устройство | физический iPhone |
-| Авторизация demo account | ✓ | ✓ |
-| Загрузка данных с опубликованного backend | ✓ | ✓ |
-| Short polling и возврат из background | ✓ | ✓ |
-| Plan/map gestures и выбор объектов | ✓ | ✓ |
-| Resident: световой pattern и уборка | ✓ | ✓ |
-| Technician: incident triage и work order | ✓ | ✓ |
-| Push/deep link или согласованный mock replacement | ✓ | ✓ |
-| Offline/stale/error presentation | ✓ | ✓ |
+| Проверка                                          |               Android |               iOS |
+| ------------------------------------------------- | --------------------: | ----------------: |
+| Установка Resident Mobile                         | физическое устройство | физический iPhone |
+| Установка Technician Mobile                       | физическое устройство | физический iPhone |
+| Авторизация demo account                          |                     ✓ |                 ✓ |
+| Загрузка данных с опубликованного backend         |                     ✓ |                 ✓ |
+| Short polling и возврат из background             |                     ✓ |                 ✓ |
+| Plan/map gestures и выбор объектов                |                     ✓ |                 ✓ |
+| Resident: световой pattern и уборка               |                     ✓ |                 ✓ |
+| Technician: incident triage и work order          |                     ✓ |                 ✓ |
+| Push/deep link или согласованный mock replacement |                     ✓ |                 ✓ |
+| Offline/stale/error presentation                  |                     ✓ |                 ✓ |
 
 Точные модели устройств и версии ОС фиксируются перед Stage 11. Они должны соответствовать
 утверждённым minimum supported versions и не ограничиваться флагманскими устройствами.
@@ -987,36 +995,36 @@ Feature не считается готовой, пока:
 
 ## 22. Основные риски и точки ранней проверки
 
-| Риск | Где проверяется | Условие реакции |
-|---|---|---|
-| Plan renderer нестабилен на mobile | Stage 1 | сменить технологию до UI features |
-| Expo/bare выбор блокирует native dependency | Stage 1 | ADR и migration spike |
-| Контракты слишком BMS-подобны | Stage 2 | проверить resident vertical examples |
-| IFC не даёт полезные rooms | Stage 3 | curated room polygons с provenance |
-| Fixtures противоречат друг другу | Stage 3 | cross-record validator блокирует build |
-| Polling создаёт лишний трафик/батарею | Stage 4/5 | adaptive intervals/change sets/ETag |
-| Shared UI связывает два приложения | Stage 5 | делить primitives, не workflows |
-| Role hiding подменяет authorization | Stage 2/4 | mandatory API denial tests |
-| Команда показана выполненной слишком рано | Stage 4/6 | lifecycle + telemetry convergence |
-| Background polling ненадёжен | Stage 1/10 | push как signal, refresh как truth |
-| Offline кеш раскрывает данные | Stage 5/10 | encryption, scope, TTL, revoke tests |
-| Demo зависит от live third party | Stage 3/12 | pinned/local deterministic fixtures |
+| Риск                                        | Где проверяется | Условие реакции                        |
+| ------------------------------------------- | --------------- | -------------------------------------- |
+| Plan renderer нестабилен на mobile          | Stage 1         | сменить технологию до UI features      |
+| Expo/bare выбор блокирует native dependency | Stage 1         | ADR и migration spike                  |
+| Контракты слишком BMS-подобны               | Stage 2         | проверить resident vertical examples   |
+| IFC не даёт полезные rooms                  | Stage 3         | curated room polygons с provenance     |
+| Fixtures противоречат друг другу            | Stage 3         | cross-record validator блокирует build |
+| Polling создаёт лишний трафик/батарею       | Stage 4/5       | adaptive intervals/change sets/ETag    |
+| Shared UI связывает два приложения          | Stage 5         | делить primitives, не workflows        |
+| Role hiding подменяет authorization         | Stage 2/4       | mandatory API denial tests             |
+| Команда показана выполненной слишком рано   | Stage 4/6       | lifecycle + telemetry convergence      |
+| Background polling ненадёжен                | Stage 1/10      | push как signal, refresh как truth     |
+| Offline кеш раскрывает данные               | Stage 5/10      | encryption, scope, TTL, revoke tests   |
+| Demo зависит от live third party            | Stage 3/12      | pinned/local deterministic fixtures    |
 
 ## 23. План контрольных демонстраций
 
 После каждого крупного приращения проводится короткая демонстрация:
 
-| После этапа | Демонстрация |
-|---|---|
-| Stage 1 | два приложения, план и lifecycle polling |
-| Stage 3 | viewer восьми домов и reproducible dataset |
-| Stage 4 | API + simulator, leak/heat/connectivity scenarios |
-| Stage 6 | H01 световой pattern по четырём ролям |
-| Stage 7 | H01/H06 уборка и resident safety/service flow |
-| Stage 8 | portfolio → H04 critical triage |
-| Stage 9 | incident → work order → monitoring/resolution |
-| Stage 10 | push/deep link/offline/restart recovery |
-| Stage 12 | полный пятичастный demo walkthrough |
+| После этапа | Демонстрация                                      |
+| ----------- | ------------------------------------------------- |
+| Stage 1     | два приложения, план и lifecycle polling          |
+| Stage 3     | viewer восьми домов и reproducible dataset        |
+| Stage 4     | API + simulator, leak/heat/connectivity scenarios |
+| Stage 6     | H01 световой pattern по четырём ролям             |
+| Stage 7     | H01/H06 уборка и resident safety/service flow     |
+| Stage 8     | portfolio → H04 critical triage                   |
+| Stage 9     | incident → work order → monitoring/resolution     |
+| Stage 10    | push/deep link/offline/restart recovery           |
+| Stage 12    | полный пятичастный demo walkthrough               |
 
 ## 24. Отложенные production-вопросы
 

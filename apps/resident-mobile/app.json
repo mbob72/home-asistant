@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "North Home",
+    "slug": "north-home-resident",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "northhome",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.homeasistant.resident"
+    },
+    "android": {
+      "package": "dev.homeasistant.resident",
+      "adaptiveIcon": {
+        "backgroundColor": "#F3F5EF"
+      }
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

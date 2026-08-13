@@ -1,0 +1,63 @@
+# Home Service Mobile — Wiki
+
+Wiki объясняет устройство двух мобильных приложений умного дома и связывает реализацию с
+каноническими документами репозитория. Подробные требования, ADR и evidence остаются рядом с кодом;
+Wiki даёт короткий маршрут по системе и не дублирует их целиком.
+
+## Быстрый вход
+
+| Раздел                                                                                                            | Что внутри                                                                    |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Архитектура по слоям](Architecture)                                                                              | границы слоёв, разрешённые зависимости, владельцы состояния и карта каталогов |
+| [Сценарии жителя](https://github.com/mbob72/home-asistant/blob/main/docs/resident-app-scenarios.md)               | роли ребёнок, гость, взрослый, супервизор и resident workflows                |
+| [Приложение технической службы](https://github.com/mbob72/home-asistant/blob/main/docs/technician-app-concept.md) | портфель домов, аварии, диагностика и работы                                  |
+| [Данные прототипа](https://github.com/mbob72/home-asistant/blob/main/docs/prototype-mock-data.md)                 | восемь домов, планы, устройства, события и provenance                         |
+| [Roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md)                          | этапы, scope и критерии перехода                                              |
+| [Архитектурные решения](https://github.com/mbob72/home-asistant/tree/main/docs/adr)                               | почему выбраны Expo, short polling, SVG-план, native map и Maestro            |
+| [Отчёт об изменениях Stage 1](Stage-1-Changes)                                                                    | что реализовано и в каких файлах расположен каждый слой                       |
+| [Evidence Stage 1](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md)                          | выполненные проверки и известные ограничения                                  |
+
+## Система одним взглядом
+
+```mermaid
+flowchart LR
+    Resident["Житель<br/>iOS / Android"] --> ResidentApp["Resident Mobile"]
+    Technician["Техническая служба<br/>iOS / Android"] --> TechnicianApp["Technician Mobile"]
+
+    ResidentApp --> Shared["Общие packages<br/>domain · UI · plan · query lifecycle"]
+    TechnicianApp --> Shared
+
+    ResidentApp -. "Stage 4: short polling" .-> API["Backend API"]
+    TechnicianApp -. "Stage 4: short polling" .-> API
+    API -.-> Simulator["Simulator<br/>8 домов"]
+    Dataset["Prepared plans<br/>catalog · scenarios"] -.-> Simulator
+```
+
+Сплошными линиями показан реализованный Stage 1. Пунктиром — согласованная целевая часть следующих
+этапов. Сейчас оба клиента используют типизированные mock fixtures; backend, wire contracts и
+simulator ещё не реализованы.
+
+## Два клиента, одна предметная область
+
+- **Resident Mobile** организован вокруг одного назначенного дома, повседневного комфорта,
+  освещения, уборки и домашних ролей.
+- **Technician Mobile** организован вокруг портфеля географически разнесённых объектов, incident
+  triage и работ технической службы.
+- Общими являются только предметные типы, transport/lifecycle mechanisms и визуальные primitives.
+  Навигация, экраны и workflows принадлежат конкретному приложению.
+- Видимость элемента интерфейса не является авторизацией. Реальные role/scope checks появятся на
+  backend и будут описаны контрактами на следующих этапах.
+
+## Текущий статус
+
+Stage 1 находится в `review`: оба приложения собираются в Android/iOS bundles, но визуальная и
+runtime-проверка на устройствах ещё не принята пользователем. Актуальный статус всегда находится в
+[roadmap](https://github.com/mbob72/home-asistant/blob/main/docs/development-roadmap.md), а результаты
+проверок — в [stage report](https://github.com/mbob72/home-asistant/blob/main/reports/stage-1.md).
+
+## Как читать Wiki
+
+1. Начать с [архитектуры по слоям](Architecture).
+2. Выбрать продуктовый клиент: resident или technician.
+3. Для причин технических решений открыть соответствующий ADR.
+4. Для границы между реализованным и запланированным сверяться с roadmap и stage report.

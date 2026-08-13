@@ -1,0 +1,11 @@
+appId: dev.homeasistant.technician
+---
+- launchApp:
+    clearState: true
+- assertVisible: '8 объектов'
+- assertVisible: 'Garden House'
+- tapOn: 'Инциденты'
+- assertVisible: 'INC-H04-WATER-001'
+- assertVisible: 'Протечка в технической зоне'
+- tapOn: 'Работы'
+- assertVisible: 'Диагностика контура отопления'

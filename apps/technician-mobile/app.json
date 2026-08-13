@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Home Service",
+    "slug": "home-service-technician",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "homeservice",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.homeasistant.technician"
+    },
+    "android": {
+      "package": "dev.homeasistant.technician",
+      "adaptiveIcon": {
+        "backgroundColor": "#F3F5EF"
+      }
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "home-service-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "overrides": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "react-native-gesture-handler": "2.32.0",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-screens": "4.26.2",
+    "react-native-svg": "15.15.4",
+    "react-native-worklets": "0.10.1"
+  },
+  "scripts": {
+    "start:resident": "npm --workspace @home/resident-mobile run start",
+    "start:technician": "npm --workspace @home/technician-mobile run start",
+    "android:resident": "npm --workspace @home/resident-mobile run android",
+    "android:technician": "npm --workspace @home/technician-mobile run android",
+    "ios:resident": "npm --workspace @home/resident-mobile run ios",
+    "ios:technician": "npm --workspace @home/technician-mobile run ios",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint apps packages --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "expo:doctor": "npm run doctor --workspaces --if-present",
+    "export:mobile": "npm run export:mobile --workspaces --if-present",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "react": "19.2.3",
+    "react-native": "0.86.2",
+    "react-native-gesture-handler": "2.32.0",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-screens": "4.26.2",
+    "react-native-svg": "15.15.4",
+    "react-native-worklets": "0.10.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "eslint": "^9.39.0",
+    "eslint-config-expo": "^57.0.1",
+    "expo-doctor": "^1.20.1",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.2",
+    "vitest": "^4.1.10"
+  }
+}
