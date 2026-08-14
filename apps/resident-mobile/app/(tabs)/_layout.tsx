@@ -25,12 +25,17 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Дом', tabBarIcon: ({ color }) => <TabIcon symbol="⌂" color={color} /> }}
+        options={{
+          title: 'Дом',
+          tabBarButtonTestID: 'tab-home',
+          tabBarIcon: ({ color }) => <TabIcon symbol="⌂" color={color} />,
+        }}
       />
       <Tabs.Screen
         name="plan"
         options={{
           title: 'Помещения',
+          tabBarButtonTestID: 'tab-plan',
           tabBarIcon: ({ color }) => <TabIcon symbol="▦" color={color} />,
         }}
       />
@@ -38,6 +43,7 @@ export default function TabsLayout() {
         name="routines"
         options={{
           title: 'Сценарии',
+          tabBarButtonTestID: 'tab-routines',
           tabBarIcon: ({ color }) => <TabIcon symbol="✦" color={color} />,
         }}
       />
@@ -45,6 +51,7 @@ export default function TabsLayout() {
         name="cleaning"
         options={{
           title: 'Уборка',
+          tabBarButtonTestID: 'tab-cleaning',
           tabBarIcon: ({ color }) => <TabIcon symbol="◎" color={color} />,
         }}
       />
@@ -52,6 +59,7 @@ export default function TabsLayout() {
         name="settings"
         options={{
           title: 'Настройки',
+          tabBarButtonTestID: 'tab-settings',
           tabBarIcon: ({ color }) => <TabIcon symbol="●" color={color} />,
         }}
       />

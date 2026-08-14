@@ -7,13 +7,15 @@ name: Resident Stage 7 iOS walkthrough
 - extendedWaitUntil:
     visible: '.*Дом.*tab.*'
     timeout: 30000
-- tapOn: '.*Дом.*tab.*'
+- tapOn:
+    id: 'tab-home'
 - extendedWaitUntil:
     visible: '.*Добрый вечер.*'
     timeout: 30000
 
 # SecureStore сохраняет последнюю роль между запусками. Начинаем детерминированно с supervisor H01.
-- tapOn: '.*Настройки.*tab.*'
+- tapOn:
+    id: 'tab-settings'
 - scrollUntilVisible:
     element:
       id: 'identity-user-h01-supervisor'
@@ -22,9 +24,12 @@ name: Resident Stage 7 iOS walkthrough
     visibilityPercentage: 50
 - tapOn:
     id: 'identity-user-h01-supervisor'
-- tapOn: '.*Дом.*tab.*'
+- tapOn:
+    id: 'tab-home'
+- tapOn:
+    id: 'home-picker-home-h01'
 - extendedWaitUntil:
-    visible: '.*North House.*'
+    visible: '.*North House · authoritative snapshot.*'
     timeout: 15000
 
 # Home и portfolio.
@@ -35,7 +40,8 @@ name: Resident Stage 7 iOS walkthrough
 - assertVisible: '.*Убрать кухню.*'
 
 # План, выбор комнаты и confirmed actual state после short polling.
-- tapOn: '.*Помещения.*tab.*'
+- tapOn:
+    id: 'tab-plan'
 - assertVisible: '.*Помещения.*'
 - scrollUntilVisible:
     element: '.*1 ЭТАЖ.*'
@@ -52,7 +58,8 @@ name: Resident Stage 7 iOS walkthrough
     timeout: 20000
 
 # Сцены, preview, versioned scene и automation CRUD/toggle.
-- tapOn: '.*Сценарии.*tab.*'
+- tapOn:
+    id: 'tab-routines'
 - assertVisible: '.*Световые паттерны.*'
 - assertVisible: '.*Кино.*'
 - tapOn: '.*Preview.*'
@@ -83,7 +90,8 @@ name: Resident Stage 7 iOS walkthrough
     timeout: 10000
 
 # Уборка: start → running → pause → resume → return → cancel.
-- tapOn: '.*Уборка.*tab.*'
+- tapOn:
+    id: 'tab-cleaning'
 - assertVisible: '.*2 робота.*'
 - assertVisible: '.*Быстрая уборка.*'
 - scrollUntilVisible:
@@ -119,7 +127,8 @@ name: Resident Stage 7 iOS walkthrough
     timeout: 20000
 
 # Modes, climate, perimeter, service consent и notification preference.
-- tapOn: '.*Настройки.*tab.*'
+- tapOn:
+    id: 'tab-settings'
 - scrollUntilVisible:
     element: '.*Дом и доступ.*'
     direction: UP
@@ -190,11 +199,13 @@ name: Resident Stage 7 iOS walkthrough
     element: '.*Дом и доступ.*'
     direction: UP
 - assertVisible: '.*Основной режим меняют adult/supervisor.*'
-- tapOn: '.*Помещения.*tab.*'
+- tapOn:
+    id: 'tab-plan'
 - assertVisible: '.*1 ЭТАЖ · 1 ЗОН.*'
 
 # Guest не получает cleaning presets.
-- tapOn: '.*Настройки.*tab.*'
+- tapOn:
+    id: 'tab-settings'
 - scrollUntilVisible:
     element:
       id: 'identity-user-h01-guest'
@@ -203,13 +214,15 @@ name: Resident Stage 7 iOS walkthrough
     visibilityPercentage: 50
 - tapOn:
     id: 'identity-user-h01-guest'
-- tapOn: '.*Уборка.*tab.*'
+- tapOn:
+    id: 'tab-cleaning'
 - extendedWaitUntil:
     visible: '.*Для этой роли нет опубликованных паттернов.*'
     timeout: 15000
 
 # Supervisor и H06: maintenance нельзя resume/skip, остаются safe return/cancel.
-- tapOn: '.*Настройки.*tab.*'
+- tapOn:
+    id: 'tab-settings'
 - scrollUntilVisible:
     element:
       id: 'identity-user-h01-supervisor'
@@ -218,12 +231,14 @@ name: Resident Stage 7 iOS walkthrough
     visibilityPercentage: 50
 - tapOn:
     id: 'identity-user-h01-supervisor'
-- tapOn: '.*Дом.*tab.*'
+- tapOn:
+    id: 'tab-home'
 - extendedWaitUntil:
     visible: '.*Family House.*'
     timeout: 15000
 - tapOn: '.*Family House.*'
-- tapOn: '.*Уборка.*tab.*'
+- tapOn:
+    id: 'tab-cleaning'
 - scrollUntilVisible:
     element: '.*Причина: maintenance.*'
     direction: DOWN
@@ -237,7 +252,8 @@ name: Resident Stage 7 iOS walkthrough
     id: '.*cleaning-cancel.*'
 
 # H04 safety acknowledgement не закрывает incident.
-- tapOn: '.*Настройки.*tab.*'
+- tapOn:
+    id: 'tab-settings'
 - scrollUntilVisible:
     element:
       id: 'identity-user-h04-supervisor'
@@ -264,3 +280,20 @@ name: Resident Stage 7 iOS walkthrough
     visible: '.*Получение подтверждено.*'
     timeout: 10000
 - assertVisible: '.*acknowledgement не означает resolution.*'
+
+# Не оставляем ручной запуск в аварийном showcase-профиле.
+- scrollUntilVisible:
+    element:
+      id: 'identity-user-h01-supervisor'
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
+- tapOn:
+    id: 'identity-user-h01-supervisor'
+- tapOn:
+    id: 'tab-home'
+- tapOn:
+    id: 'home-picker-home-h01'
+- extendedWaitUntil:
+    visible: '.*North House · authoritative snapshot.*'
+    timeout: 15000

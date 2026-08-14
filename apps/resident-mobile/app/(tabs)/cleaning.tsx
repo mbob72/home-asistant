@@ -52,6 +52,13 @@ const statusLabel: Record<string, string> = {
   failed: 'Ошибка',
 };
 
+const commandStatusLabel: Record<string, string> = {
+  pending: 'создаётся',
+  accepted: 'принята',
+  executing: 'выполняется',
+  unknown: 'уточняется',
+};
+
 export default function ResidentCleaningScreen() {
   const runtime = useMobileRuntime();
   const residentHome = useResidentHome();
@@ -85,6 +92,10 @@ export default function ResidentCleaningScreen() {
   );
   const robots = catalog.data?.devices.filter((device) => device.kind === 'cleaning_robot') ?? [];
   const runs = live.snapshot.data?.cleaningRuns ?? [];
+  const submittedCommand = command.data?.command;
+  const activeCommand = live.snapshot.data?.activeCommands.find(
+    (item) => item.id === submittedCommand?.id,
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -115,11 +126,21 @@ export default function ResidentCleaningScreen() {
         subtitle="Комнатные и этажные паттерны, ограничения, два параллельных робота H01 и blocked-вариация H06."
       />
       {error ? <DataStateBanner kind="error" title={error.code} detail={error.message} /> : null}
-      {command.data ? (
+      {command.isPending ? (
+        <DataStateBanner kind="loading" title="Отправляем команду роботу" />
+      ) : submittedCommand ? (
         <DataStateBanner
-          kind="stale"
-          title={`Команда ${command.data.command.status}`}
-          detail="Статус уборки подтвердится через short polling."
+          kind="loading"
+          title={
+            activeCommand
+              ? `Команда ${commandStatusLabel[activeCommand.status] ?? activeCommand.status}`
+              : 'Команда завершена'
+          }
+          detail={
+            activeCommand
+              ? 'Ожидаем подтверждение робота через short polling.'
+              : 'Фактический статус запуска обновлён в разделе «Запуски и роботы».'
+          }
         />
       ) : null}
 

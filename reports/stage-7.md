@@ -54,6 +54,11 @@ Self-review выполнен тремя проходами: compile/contracts, s
   и отключает button; Dev Menu остаётся доступно через `Cmd+D`.
 - text-only mobile E2E выбирал невидимые одноимённые controls в длинных ScrollView — важные cleaning,
   settings, role и safety actions получили стабильные accessibility `testID`.
+- после E2E SecureStore сохранял аварийную H04 identity, а главная выглядела неинтерактивной;
+  вкладки получили стабильные testID, flow возвращает H01, а визуальные `Все сценарии` и
+  `Открыть уборку` теперь имеют реальные navigation handlers.
+- feedback команды находился вне текущего viewport и сохранял исходный `accepted`; теперь он
+  расположен рядом с действием и после polling явно меняется на `Команда исполнена/завершена`.
 - H06 maintenance card визуально предлагала `skip`, хотя recovery заявлен как service-only — backend
   теперь отклоняет resume/skip, UI оставляет только безопасные return/cancel; добавлен regression test.
 

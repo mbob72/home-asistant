@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   useHomeCatalog,
   useHomeCommand,
@@ -28,6 +28,7 @@ function nextHomeKey(identity: string, kind: string) {
 }
 
 export default function ResidentHomeScreen() {
+  const router = useRouter();
   const [screenActive, setScreenActive] = useState(false);
   const runtime = useMobileRuntime();
   const residentHome = useResidentHome();
@@ -62,6 +63,8 @@ export default function ResidentHomeScreen() {
     snapshot?.states.filter((state) => state.reported.kind === 'boolean' && state.reported.value)
       .length ?? 0;
   const incident = snapshot?.incidents[0];
+  const submittedCommand = command.data?.command;
+  const activeCommand = snapshot?.activeCommands.find((item) => item.id === submittedCommand?.id);
   const quickActions = [
     {
       title: 'Кино',
@@ -126,6 +129,7 @@ export default function ResidentHomeScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: residentHome.homeId === item.home.id }}
+              testID={`home-picker-${item.home.id}`}
               key={item.home.id}
               onPress={() => residentHome.setHomeId(item.home.id)}
               style={[
@@ -215,17 +219,22 @@ export default function ResidentHomeScreen() {
         <Metric label="Энергия" value="3,8 кВт" detail="сейчас" />
       </View>
 
-      <SectionTitle title="Быстрые сценарии" action="Все сценарии" />
+      <SectionTitle
+        title="Быстрые сценарии"
+        action="Все сценарии"
+        onAction={() => router.navigate('/routines')}
+      />
       <View style={styles.actions}>
         {quickActions
           .filter((action) => action.available)
           .map((action) => (
             <Pressable
               accessibilityRole="button"
+              accessibilityState={{ disabled: command.isPending }}
               key={action.title}
               disabled={command.isPending}
               onPress={action.run}
-              style={styles.actionTile}
+              style={[styles.actionTile, command.isPending && styles.actionTileDisabled]}
             >
               <Text style={styles.actionIcon}>{action.icon}</Text>
               <Text style={styles.actionTitle}>{action.title}</Text>
@@ -233,6 +242,19 @@ export default function ResidentHomeScreen() {
             </Pressable>
           ))}
       </View>
+      {command.isPending ? (
+        <DataStateBanner kind="loading" title="Отправляем команду дому" />
+      ) : submittedCommand ? (
+        <DataStateBanner
+          kind="loading"
+          title={activeCommand ? 'Команда принята' : 'Команда исполнена'}
+          detail={
+            activeCommand
+              ? 'Ожидаем подтверждение фактического состояния через short polling.'
+              : 'Дом подтвердил изменение; актуальное состояние показано на экране.'
+          }
+        />
+      ) : null}
       {command.error ? (
         <DataStateBanner
           kind="error"
@@ -261,7 +283,11 @@ export default function ResidentHomeScreen() {
           <Text style={styles.cleaningTitle}>Первый этаж · 42 м²</Text>
           <Text style={styles.attentionText}>Кабинет пропущен: дверь была закрыта</Text>
         </View>
-        <ActionButton label="Повторить комнату" variant="secondary" />
+        <ActionButton
+          label="Открыть уборку"
+          variant="secondary"
+          onPress={() => router.navigate('/cleaning')}
+        />
       </Card>
     </Screen>
   );
@@ -311,6 +337,7 @@ const styles = StyleSheet.create({
     borderColor: palette.line,
     justifyContent: 'flex-end',
   },
+  actionTileDisabled: { opacity: 0.55 },
   actionIcon: { color: palette.forest, fontSize: 24, marginBottom: 'auto' },
   actionTitle: { color: palette.ink, fontWeight: '800', fontSize: 14 },
   actionSubtitle: { color: palette.muted, fontSize: 10, marginTop: 3 },

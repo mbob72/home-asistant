@@ -92,7 +92,9 @@ curl -X POST -H 'content-type: application/json' \
 ```
 
 Полный iOS black-box flow хранится в `.maestro/resident-stage7-ios.yaml`. Он пройден на iPhone 17
-Pro / iOS 26.3 Simulator и покрывает разделы A–E единым запуском. После установки Maestro повтор:
+Pro / iOS 26.3 Simulator и покрывает разделы A–E единым запуском. Flow использует стабильные
+идентификаторы controls и в конце возвращает приложение из аварийного H04 showcase в обычный
+`H01 supervisor`, чтобы ручная демонстрация начиналась с North House. После установки Maestro повтор:
 
 ```bash
 maestro test .maestro/resident-stage7-ios.yaml
